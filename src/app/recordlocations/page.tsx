@@ -22,18 +22,18 @@ type RecordLocation = {
 
 const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
   {
-    id: "agricole-popup-5-23",
-    name: "Agricole Farm Stop Pop-up",
-    address: "118 N Main St, Chelsea, MI 48118",
-    details: "Pop-up crate dig, turntable on premises to listen to your picks",
-    upcomingEvent: { title: "Pop-up", date: "Saturday, May 23rd", time: "10am-2pm" },
-  },
-  {
     id: "agricole-popup-5-30",
     name: "Agricole Farm Stop Pop-up",
     address: "118 N Main St, Chelsea, MI 48118",
     details: "Pop-up crate dig, turntable on premises to listen to your picks",
     upcomingEvent: { title: "Pop-up", date: "Saturday, May 30th", time: "10am-2pm" },
+  },
+  {
+    id: "York-Solstice-6-19",
+    name: "Celebrate Summer Solstice at York",
+    address: "1928 Packard St, Ann Arbor, MI 48104",
+    details: "Pop-up crate dig, turntable on premises to listen to your picks",
+    upcomingEvent: { title: "Summer Solstice at York", date: "Friday, June 19th", time: "6pm-9pm" },
   },
   {
     id: "outreach-box-1",
