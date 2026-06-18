@@ -26,7 +26,7 @@ const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
     name: "York Summer Solstice Celebration",
     address: "1928 Packard Ann Arbor, MI 48104",
     details: "Pop-up crate dig, turntable on premises to listen to your picks",
-    upcomingEvent: { title: "Pop-up", date: "Saturday, July 11th", time: "6:00-9:00pm" },
+    upcomingEvent: { title: "Pop-up", date: "Friday, June 19th", time: "6:00-9:00pm" },
   },
   {
     id: "agricole-popup-7-11",
