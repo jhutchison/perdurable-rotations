@@ -22,18 +22,32 @@ type RecordLocation = {
 
 const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
   {
-    id: "agricole-popup-5-30",
+    id: "york-popup-6-19",
+    name: "York Summer Solstice Celebration",
+    address: "1928 Packard Ann Arbor, MI 48104",
+    details: "Pop-up crate dig, turntable on premises to listen to your picks",
+    upcomingEvent: { title: "Pop-up", date: "Saturday, July 11th", time: "6:00-9:00pm" },
+  },
+  {
+    id: "agricole-popup-7-11",
     name: "Agricole Farm Stop Pop-up",
     address: "118 N Main St, Chelsea, MI 48118",
     details: "Pop-up crate dig, turntable on premises to listen to your picks",
-    upcomingEvent: { title: "Pop-up", date: "Saturday, May 30th", time: "10am-2pm" },
+    upcomingEvent: { title: "Pop-up", date: "Saturday, July 11th", time: "10am-2pm" },
   },
   {
-    id: "York-Solstice-6-19",
-    name: "Celebrate Summer Solstice at York",
-    address: "1928 Packard St, Ann Arbor, MI 48104",
+    id: "agricole-popup-7-25",
+    name: "Agricole Farm Stop Pop-up",
+    address: "118 N Main St, Chelsea, MI 48118",
     details: "Pop-up crate dig, turntable on premises to listen to your picks",
-    upcomingEvent: { title: "Summer Solstice at York", date: "Friday, June 19th", time: "6pm-9pm" },
+    upcomingEvent: { title: "Pop-up", date: "Saturday, July 25th", time: "10am-2pm" },
+  },
+  {
+    id: "agricole-popup-8-8",
+    name: "Agricole Farm Stop Pop-up",
+    address: "118 N Main St, Chelsea, MI 48118",
+    details: "Pop-up crate dig, turntable on premises to listen to your picks",
+    upcomingEvent: { title: "Pop-up", date: "Saturday, August 8th", time: "10am-2pm" },
   },
   {
     id: "outreach-box-1",
@@ -41,6 +55,14 @@ const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
     address: "112 Main St, Chelsea, MI 48118",
     details: "Permanent rotating crate. Ask Jay what's good in the beer section.",
   },
+  {
+    id: "outreach-box-2",
+    name: "Coming Soon! Vinyl Outreach Crate at Chelsea Farmers Supply",
+    address: "112 Jackson St, Chelsea, MI 48118",
+    details: "Permanent rotating crate (venmo pay only) "+
+    "Get some tips about growing your plants while you grow your vinyl collection.",
+  }
+
 ] as const;
 
 function MapLink({ mapUrl }: { mapUrl?: string }) {
