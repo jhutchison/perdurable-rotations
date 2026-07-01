@@ -11,6 +11,7 @@ type RecordLocation = {
   id: string;
   name: string;
   address: string;
+  type: "" | "popup" | "crate";
   details?: string;
   mapUrl?: string;
   upcomingEvent?: {
@@ -25,6 +26,7 @@ const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
     id: "york-popup-6-19",
     name: "York Summer Solstice Celebration",
     address: "1928 Packard Ann Arbor, MI 48104",
+    type: "popup",
     details: "Pop-up crate dig, turntable on premises to listen to your picks",
     upcomingEvent: { title: "Pop-up", date: "Friday, June 19th", time: "6:00-9:00pm" },
   },
@@ -32,6 +34,7 @@ const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
     id: "agricole-popup-7-11",
     name: "Agricole Farm Stop Pop-up",
     address: "118 N Main St, Chelsea, MI 48118",
+    type: "popup",
     details: "Pop-up crate dig, turntable on premises to listen to your picks",
     upcomingEvent: { title: "Pop-up", date: "Saturday, July 11th", time: "10am-2pm" },
   },
@@ -39,6 +42,7 @@ const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
     id: "agricole-popup-7-25",
     name: "Agricole Farm Stop Pop-up",
     address: "118 N Main St, Chelsea, MI 48118",
+    type: "popup",
     details: "Pop-up crate dig, turntable on premises to listen to your picks",
     upcomingEvent: { title: "Pop-up", date: "Saturday, July 25th", time: "10am-2pm" },
   },
@@ -46,6 +50,7 @@ const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
     id: "agricole-popup-8-8",
     name: "Agricole Farm Stop Pop-up",
     address: "118 N Main St, Chelsea, MI 48118",
+    type: "popup",
     details: "Pop-up crate dig, turntable on premises to listen to your picks",
     upcomingEvent: { title: "Pop-up", date: "Saturday, August 8th", time: "10am-2pm" },
   },
@@ -53,13 +58,15 @@ const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
     id: "outreach-box-1",
     name: "Vinyl Outreach Crate at Withington's",
     address: "112 Main St, Chelsea, MI 48118",
+    type: "crate",
     details: "Permanent rotating crate. Ask Jay what's good in the beer section.",
   },
   {
     id: "outreach-box-2",
-    name: "Coming Soon! Vinyl Outreach Crate at Chelsea Farmers Supply",
+    name: "Vinyl Outreach Crate at Chelsea Farmers Supply",
     address: "112 Jackson St, Chelsea, MI 48118",
-    details: "Permanent rotating crate (venmo pay only) "+
+    type: "crate",
+    details: "Permanent rotating crate (currently accepting Venmo payment only). "+
     "Get some tips about growing your plants while you grow your vinyl collection.",
   }
 
