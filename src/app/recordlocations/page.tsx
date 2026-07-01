@@ -15,7 +15,7 @@ type RecordLocation = {
   mapUrl?: string;
   upcomingEvent?: {
     title: string;
-    date: string;
+    date: Date;
     time?: string;
   };
 };
@@ -27,7 +27,11 @@ const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
     address: "1928 Packard Ann Arbor, MI 48104",
     type: "popup",
     details: "Pop-up crate dig, turntable on premises to listen to your picks",
-    upcomingEvent: { title: "Pop-up", date: "Friday, June 19th", time: "6:00-9:00pm" },
+    upcomingEvent: {
+      title: "Pop-up",
+      date: new Date(2026, 5, 19),
+      time: "6:00-9:00pm",
+    },
   },
   {
     id: "agricole-popup-7-11",
@@ -35,7 +39,11 @@ const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
     address: "118 N Main St, Chelsea, MI 48118",
     type: "popup",
     details: "Pop-up crate dig, turntable on premises to listen to your picks",
-    upcomingEvent: { title: "Pop-up", date: "Saturday, July 11th", time: "10am-2pm" },
+    upcomingEvent: {
+      title: "Pop-up",
+      date: new Date(2026, 6, 11),
+      time: "10am-2pm",
+    },
   },
   {
     id: "agricole-popup-7-25",
@@ -43,7 +51,11 @@ const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
     address: "118 N Main St, Chelsea, MI 48118",
     type: "popup",
     details: "Pop-up crate dig, turntable on premises to listen to your picks",
-    upcomingEvent: { title: "Pop-up", date: "Saturday, July 25th", time: "10am-2pm" },
+    upcomingEvent: {
+      title: "Pop-up",
+      date: new Date(2026, 6, 25),
+      time: "10am-2pm",
+    },
   },
   {
     id: "agricole-popup-8-8",
@@ -51,7 +63,11 @@ const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
     address: "118 N Main St, Chelsea, MI 48118",
     type: "popup",
     details: "Pop-up crate dig, turntable on premises to listen to your picks",
-    upcomingEvent: { title: "Pop-up", date: "Saturday, August 8th", time: "10am-2pm" },
+    upcomingEvent: {
+      title: "Pop-up",
+      date: new Date(2026, 7, 8),
+      time: "10am-2pm",
+    },
   },
   {
     id: "outreach-box-1",
@@ -69,14 +85,51 @@ const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
     "Get some tips about growing your plants while you grow your vinyl collection.",
   }
 
-] as const;
+];
+
+function formatEventDate(date: Date): string {
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+  }).format(date);
+}
+
+function startOfDayMs(date: Date): number {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+}
+
+function isCurrentOrFutureEvent(date: Date | undefined): boolean {
+  if (!date) return false;
+  return startOfDayMs(date) >= startOfDayMs(new Date());
+}
+
+function isPastEvent(date: Date | undefined): boolean {
+  if (!date) return false;
+  return startOfDayMs(date) < startOfDayMs(new Date());
+}
 
 const CRATE_LOCATIONS = PLACEHOLDER_LOCATIONS.filter(
   (location) => location.type === "crate",
 );
 const POPUP_LOCATIONS = PLACEHOLDER_LOCATIONS.filter(
   (location) => location.type === "popup",
-);
+)
+  .filter((location) => isCurrentOrFutureEvent(location.upcomingEvent?.date))
+  .toSorted(
+    (a, b) =>
+      (a.upcomingEvent?.date.getTime() ?? 0) -
+      (b.upcomingEvent?.date.getTime() ?? 0),
+  );
+const PAST_POPUP_LOCATIONS = PLACEHOLDER_LOCATIONS.filter(
+  (location) => location.type === "popup",
+)
+  .filter((location) => isPastEvent(location.upcomingEvent?.date))
+  .toSorted(
+    (a, b) =>
+      (b.upcomingEvent?.date.getTime() ?? 0) -
+      (a.upcomingEvent?.date.getTime() ?? 0),
+  );
 
 function MapLink({ mapUrl }: { mapUrl?: string }) {
   if (!mapUrl) return null;
@@ -92,9 +145,29 @@ function MapLink({ mapUrl }: { mapUrl?: string }) {
   );
 }
 
-function LocationCard({ location }: { location: RecordLocation }) {
+function LocationCard({
+  location,
+  eventLabel = "Next event",
+}: {
+  location: RecordLocation;
+  eventLabel?: string;
+}) {
   return (
     <li className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-sm">
+      {location.upcomingEvent ? (
+        <div className="mb-4 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-3 py-2">
+          <p className="text-sm font-medium text-[var(--color-foreground)]">
+            {formatEventDate(location.upcomingEvent.date)}
+            {location.upcomingEvent.time
+              ? ` · ${location.upcomingEvent.time}`
+              : ""}
+          </p>
+          <p className="mt-0.5 text-xs text-[var(--color-foreground-muted)]">
+            {eventLabel}: {location.upcomingEvent.title}
+          </p>
+        </div>
+      ) : null}
+
       <div className="flex items-start justify-between gap-4">
         <div>
           <p className="text-base font-semibold text-[var(--color-foreground)]">
@@ -111,20 +184,6 @@ function LocationCard({ location }: { location: RecordLocation }) {
         <p className="mt-3 text-sm text-[var(--color-foreground)]">
           {location.details}
         </p>
-      ) : null}
-
-      {location.upcomingEvent ? (
-        <div className="mt-4 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-3 py-2">
-          <p className="text-sm font-medium text-[var(--color-foreground)]">
-            Next event: {location.upcomingEvent.title}
-          </p>
-          <p className="mt-0.5 text-xs text-[var(--color-foreground-muted)]">
-            {location.upcomingEvent.date}
-            {location.upcomingEvent.time
-              ? ` · ${location.upcomingEvent.time}`
-              : ""}
-          </p>
-        </div>
       ) : null}
     </li>
   );
@@ -195,11 +254,38 @@ export default function RecordLocationsPage() {
           id="locations"
           className="mt-6 grid gap-4 sm:grid-cols-2"
         >
-          {POPUP_LOCATIONS.map((location) => (
-            <LocationCard key={location.id} location={location} />
-          ))}
+          {POPUP_LOCATIONS.length > 0 ? (
+            POPUP_LOCATIONS.map((location) => (
+              <LocationCard key={location.id} location={location} />
+            ))
+          ) : (
+            <li className="text-sm text-[var(--color-foreground-muted)] sm:col-span-2">
+              No upcoming events scheduled right now. Check back soon.
+            </li>
+          )}
         </ul>
       </section>
+
+      {PAST_POPUP_LOCATIONS.length > 0 ? (
+        <section className="mt-10" aria-labelledby="past-events-heading">
+          <h2
+            id="past-events-heading"
+            className="text-xl font-semibold text-[var(--color-foreground)]"
+          >
+            Past events
+          </h2>
+
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+            {PAST_POPUP_LOCATIONS.map((location) => (
+              <LocationCard
+                key={location.id}
+                location={location}
+                eventLabel="Past event"
+              />
+            ))}
+          </ul>
+        </section>
+      ) : null}
       </div>
     </div>
   );
