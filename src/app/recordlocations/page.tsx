@@ -3,8 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Record locations",
-  description: "Where to find Perdurable Rotations events and outreach boxes.",
+  title: "Record locations"
 };
 
 type RecordLocation = {
@@ -72,6 +71,13 @@ const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
 
 ] as const;
 
+const CRATE_LOCATIONS = PLACEHOLDER_LOCATIONS.filter(
+  (location) => location.type === "crate",
+);
+const POPUP_LOCATIONS = PLACEHOLDER_LOCATIONS.filter(
+  (location) => location.type === "popup",
+);
+
 function MapLink({ mapUrl }: { mapUrl?: string }) {
   if (!mapUrl) return null;
   return (
@@ -83,6 +89,44 @@ function MapLink({ mapUrl }: { mapUrl?: string }) {
     >
       Open in Maps
     </a>
+  );
+}
+
+function LocationCard({ location }: { location: RecordLocation }) {
+  return (
+    <li className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-sm">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-base font-semibold text-[var(--color-foreground)]">
+            {location.name}
+          </p>
+          <p className="mt-1 text-sm text-[var(--color-foreground-muted)]">
+            {location.address}
+          </p>
+        </div>
+        <MapLink mapUrl={location.mapUrl} />
+      </div>
+
+      {location.details ? (
+        <p className="mt-3 text-sm text-[var(--color-foreground)]">
+          {location.details}
+        </p>
+      ) : null}
+
+      {location.upcomingEvent ? (
+        <div className="mt-4 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-3 py-2">
+          <p className="text-sm font-medium text-[var(--color-foreground)]">
+            Next event: {location.upcomingEvent.title}
+          </p>
+          <p className="mt-0.5 text-xs text-[var(--color-foreground-muted)]">
+            {location.upcomingEvent.date}
+            {location.upcomingEvent.time
+              ? ` · ${location.upcomingEvent.time}`
+              : ""}
+          </p>
+        </div>
+      ) : null}
+    </li>
   );
 }
 
@@ -107,9 +151,6 @@ export default function RecordLocationsPage() {
       <h1 className="font-[family-name:var(--font-display)] text-3xl font-normal text-[var(--color-foreground)] sm:text-4xl">
         Record Browsing Locations
       </h1>
-      <p className="mt-3 max-w-2xl text-[var(--color-foreground-muted)]">
-        Here’s where you can browse Perdurable Rotations in person. 
-      </p>
 
       <div className="mt-6 inline-flex flex-wrap gap-3">
         <Link
@@ -120,6 +161,24 @@ export default function RecordLocationsPage() {
         </Link>
       </div>
 
+      <section className="mt-10" aria-labelledby="permanent-locations-heading">
+        <h2
+          id="permanent-locations-heading"
+          className="text-xl font-semibold text-[var(--color-foreground)]"
+        >
+          Permanent locations
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm text-[var(--color-foreground-muted)]">
+          Rotating crates you can browse and purchase from anytime these shops are open.
+        </p>
+
+        <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+          {CRATE_LOCATIONS.map((location) => (
+            <LocationCard key={location.id} location={location} />
+          ))}
+        </ul>
+      </section>
+
       <section className="mt-10" aria-labelledby="locations-heading">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -127,7 +186,7 @@ export default function RecordLocationsPage() {
               id="locations-heading"
               className="text-xl font-semibold text-[var(--color-foreground)]"
             >
-              Locations & events
+              Upcoming events
             </h2>
           </div>
         </div>
@@ -136,43 +195,8 @@ export default function RecordLocationsPage() {
           id="locations"
           className="mt-6 grid gap-4 sm:grid-cols-2"
         >
-          {PLACEHOLDER_LOCATIONS.map((location) => (
-            <li
-              key={location.id}
-              className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-5 shadow-sm"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-base font-semibold text-[var(--color-foreground)]">
-                    {location.name}
-                  </p>
-                  <p className="mt-1 text-sm text-[var(--color-foreground-muted)]">
-                    {location.address}
-                  </p>
-                </div>
-                <MapLink mapUrl={location.mapUrl} />
-              </div>
-
-              {location.details ? (
-                <p className="mt-3 text-sm text-[var(--color-foreground)]">
-                  {location.details}
-                </p>
-              ) : null}
-
-              {location.upcomingEvent ? (
-                <div className="mt-4 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-3 py-2">
-                  <p className="text-sm font-medium text-[var(--color-foreground)]">
-                    Next event: {location.upcomingEvent.title}
-                  </p>
-                  <p className="mt-0.5 text-xs text-[var(--color-foreground-muted)]">
-                    {location.upcomingEvent.date}
-                    {location.upcomingEvent.time
-                      ? ` · ${location.upcomingEvent.time}`
-                      : ""}
-                  </p>
-                </div>
-              ) : null}
-            </li>
+          {POPUP_LOCATIONS.map((location) => (
+            <LocationCard key={location.id} location={location} />
           ))}
         </ul>
       </section>
