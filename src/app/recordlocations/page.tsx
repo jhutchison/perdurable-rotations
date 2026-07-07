@@ -70,6 +70,18 @@ const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
     },
   },
   {
+    id: "Homes-popup-8-2",
+    name: "Homes Campus Pop-up",
+    address: "112 Jackson Plaza, Ann Arbor, MI 48103",
+    type: "popup",
+    details: "Pop-up crate dig, turntable on premises to listen to your picks",
+    upcomingEvent: {
+      title: "Pop-up",
+      date: new Date(2026, 7, 2),
+      time: "3:00-7:00pm",
+    },
+  },
+  {
     id: "outreach-box-1",
     name: "Vinyl Outreach Crate at Withington's",
     address: "112 Main St, Chelsea, MI 48118",
