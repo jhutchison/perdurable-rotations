@@ -13,6 +13,7 @@ type RecordLocation = {
   type: "" | "popup" | "crate";
   details?: string;
   mapUrl?: string;
+  jpeg?: string;
   upcomingEvent?: {
     title: string;
     date: Date;
@@ -87,6 +88,7 @@ const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
     address: "112 Main St, Chelsea, MI 48118",
     type: "crate",
     details: "Permanent rotating crate. Ask Jay what's good in the beer section.",
+    jpeg: "/withington_box.jpeg",
   },
   {
     id: "outreach-box-2",
@@ -196,6 +198,18 @@ function LocationCard({
         <p className="mt-3 text-sm text-[var(--color-foreground)]">
           {location.details}
         </p>
+      ) : null}
+
+      {location.jpeg ? (
+        <div className="relative mt-4 aspect-[4/3] w-full overflow-hidden rounded-md">
+          <Image
+            src={location.jpeg}
+            alt=""
+            fill
+            sizes="(max-width: 640px) 100vw, 50vw"
+            className="object-cover"
+          />
+        </div>
       ) : null}
     </li>
   );
