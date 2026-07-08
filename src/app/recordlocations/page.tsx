@@ -83,6 +83,18 @@ const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
     },
   },
   {
+    id: "42-North-Vinyl-Night-7-21",
+    name: "Vinyl Night at 42 North Social House",
+    address: "7954 Ann Arbor St, Dexter, MI 48103",
+    type: "popup",
+    details: "Come hang with us for Vinyl Night at 42 North Social House. Crates of records will be on site to browse and purchase. Food and drink specials. We'll be spinning records. Come listen to your picks on 42 North's turntable.",
+    upcomingEvent: {
+      title: "Vinyl Night",
+      date: new Date(2026, 6, 21),
+      time: "6:00-9:00pm",
+    },
+  },
+  {
     id: "outreach-box-1",
     name: "Vinyl Outreach Crate at Withington's",
     address: "112 Main St, Chelsea, MI 48118",
