@@ -131,6 +131,30 @@ const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
     },
   },
   {
+    id: "York-Wine-Tasting-9-24",
+    name: "Wine Tasting at York",
+    address: "1928 Packard Ann Arbor, MI 48104",
+    type: "popup",
+    details: "Sip some wine and listen to some records. What else do you need?",
+    upcomingEvent: {
+      title: "Wine Tasting",
+      date: new Date(2026, 8, 24),
+      time: "6:00-9:00pm",
+    },
+  },
+  {
+    id: "York-listening-room-9-10",
+    name: "Curated Listening Bar at York",
+    address: "1928 Packard Ann Arbor, MI 48104",
+    type: "popup",
+    details: "Details Coming...",
+    upcomingEvent: {
+      title: "Wine Tasting",
+      date: new Date(2026, 8, 10),
+      time: "TBD",
+    },
+  },
+  {
     id: "outreach-box-1",
     name: "Vinyl Outreach Crate at Withington's",
     address: "112 Main St, Chelsea, MI 48118",
