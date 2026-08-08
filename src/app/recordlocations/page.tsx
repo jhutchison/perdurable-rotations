@@ -93,6 +93,11 @@ function LocationCard({
 
       <div className="flex items-start justify-between gap-4">
         <div>
+          {location.upcomingEvent ? (
+            <p className="mb-1 text-sm font-medium text-[var(--color-foreground)]">
+              {location.upcomingEvent.title}
+            </p>
+          ) : null}
           <p className="text-base font-semibold text-[var(--color-foreground)]">
             {location.name}
           </p>

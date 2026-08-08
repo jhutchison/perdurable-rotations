@@ -28,34 +28,34 @@ export const LOCATIONS: RecordLocation[] = [
   },
   {
     id: "agricole-popup-7-11",
-    name: "Agricole Farm Stop Pop-up",
+    name: "Agricole Farm Stop",
     address: "118 N Main St, Chelsea, MI 48118",
     type: "popup",
     details: "Pop-up crate dig, turntable on premises to listen to your picks",
     upcomingEvent: {
-      title: "Pop-up",
+      title: "Saturday Morning Record Store!",
       date: new Date(2026, 6, 11),
       time: "10am-2pm",
     },
   },
   {
     id: "agricole-popup-7-218",
-    name: "Agricole Farm Stop Pop-up",
+    name: "Agricole Farm Stop",
     address: "118 N Main St, Chelsea, MI 48118",
     type: "popup",
     details: "Pop-up crate dig, turntable on premises to listen to your picks",
     upcomingEvent: {
-      title: "Pop-up",
+      title: "Saturday Morning Record Store!",
       date: new Date(2026, 6, 18),
       time: "12pm-4pm",
     },
   },
   {
     id: "agricole-popup-8-8",
-    name: "Agricole Farm Stop Pop-up",
+    name: "Agricole Farm Stop",
     address: "118 N Main St, Chelsea, MI 48118",
     type: "popup",
-    details: "Dig through crates of records,turntable on premises to listen to your picks",
+    details: "Dig through crates of records, turntable on premises to listen to your picks",
     upcomingEvent: {
       title: "Saturday Morning Record Store!",
       date: new Date(2026, 7, 8),
@@ -64,10 +64,10 @@ export const LOCATIONS: RecordLocation[] = [
   },
   {
     id: "agricole-popup-8-15",
-    name: "Agricole Farm Stop Pop-up",
+    name: "Agricole Farm Stop",
     address: "118 N Main St, Chelsea, MI 48118",
     type: "popup",
-    details: "Dig through crates of records,turntable on premises to listen to your picks",
+    details: "Dig through crates of records, turntable on premises to listen to your picks",
     upcomingEvent: {
       title: "Saturday Morning Record Store!",
       date: new Date(2026, 7, 15),
@@ -76,10 +76,10 @@ export const LOCATIONS: RecordLocation[] = [
   },
   {
     id: "agricole-popup-8-22",
-    name: "Agricole Farm Stop Pop-up",
+    name: "Agricole Farm Stop",
     address: "118 N Main St, Chelsea, MI 48118",
     type: "popup",
-    details: "Dig through crates of records,turntable on premises to listen to your picks",
+    details: "Dig through crates of records, turntable on premises to listen to your picks",
     upcomingEvent: {
       title: "Saturday Morning Record Store!",
       date: new Date(2026, 7, 22),
@@ -88,10 +88,10 @@ export const LOCATIONS: RecordLocation[] = [
   },
   {
     id: "agricole-popup-8-29",
-    name: "Agricole Farm Stop Pop-up",
+    name: "Agricole Farm Stop",
     address: "118 N Main St, Chelsea, MI 48118",
     type: "popup",
-    details: "Dig through crates of records,turntable on premises to listen to your picks",
+    details: "Dig through crates of records, turntable on premises to listen to your picks",
     upcomingEvent: {
       title: "Saturday Morning Record Store!",
       date: new Date(2026, 7, 29),
@@ -100,13 +100,25 @@ export const LOCATIONS: RecordLocation[] = [
   },
   {
     id: "Homes-popup-8-2",
-    name: "Homes Campus Pop-up",
+    name: "Homes Campus",
     address: "112 Jackson Plaza, Ann Arbor, MI 48103",
     type: "popup",
     details: "Pop-up crate dig, turntable on premises to listen to your picks",
     upcomingEvent: {
       title: "Pop-up",
       date: new Date(2026, 7, 2),
+      time: "3:00-7:00pm",
+    },
+  },
+  {
+    id: "Homes-popup-8-2",
+    name: "Homes Campus",
+    address: "112 Jackson Plaza, Ann Arbor, MI 48103",
+    type: "popup",
+    details: "Pop-up crate dig, turntable on premises to listen to your picks",
+    upcomingEvent: {
+      title: "Pop-up",
+      date: new Date(2026, 9, 18),
       time: "3:00-7:00pm",
     },
   },
@@ -119,6 +131,18 @@ export const LOCATIONS: RecordLocation[] = [
     upcomingEvent: {
       title: "Vinyl Night",
       date: new Date(2026, 6, 21),
+      time: "6:00-9:00pm",
+    },
+  },
+  {
+    id: "42-North-Vinyl-Night-7-21",
+    name: "42 North Social House",
+    address: "7954 Ann Arbor St, Dexter, MI 48103",
+    type: "popup",
+    details: "Come hang with us for Vinyl Night at 42 North Social House. Crates of records will be on site to browse and purchase. Food and drink specials. We'll be spinning records. Come listen to your picks on 42 North's turntable.",
+    upcomingEvent: {
+      title: "Last Tuesday of the Month Vinyl Night",
+      date: new Date(2026, 7, 25),
       time: "6:00-9:00pm",
     },
   },
@@ -141,7 +165,7 @@ export const LOCATIONS: RecordLocation[] = [
     type: "popup",
     details: "Details Coming...",
     upcomingEvent: {
-      title: "Wine Tasting",
+      title: "Listening Bar",
       date: new Date(2026, 8, 10),
       time: "TBD",
     },
