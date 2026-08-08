@@ -1,177 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
+import { LOCATIONS, type RecordLocation } from "@/data/record-locations";
 
 export const metadata: Metadata = {
   title: "Record locations"
 };
-
-type RecordLocation = {
-  id: string;
-  name: string;
-  address: string;
-  type: "" | "popup" | "crate";
-  details?: string;
-  mapUrl?: string;
-  jpeg?: string;
-  upcomingEvent?: {
-    title: string;
-    date: Date;
-    time?: string;
-  };
-};
-
-const PLACEHOLDER_LOCATIONS: RecordLocation[] = [
-  {
-    id: "york-popup-6-19",
-    name: "York Summer Solstice Celebration",
-    address: "1928 Packard Ann Arbor, MI 48104",
-    type: "popup",
-    details: "Pop-up crate dig, turntable on premises to listen to your picks",
-    upcomingEvent: {
-      title: "Pop-up",
-      date: new Date(2026, 5, 19),
-      time: "6:00-9:00pm",
-    },
-  },
-  {
-    id: "agricole-popup-7-11",
-    name: "Agricole Farm Stop Pop-up",
-    address: "118 N Main St, Chelsea, MI 48118",
-    type: "popup",
-    details: "Pop-up crate dig, turntable on premises to listen to your picks",
-    upcomingEvent: {
-      title: "Pop-up",
-      date: new Date(2026, 6, 11),
-      time: "10am-2pm",
-    },
-  },
-  {
-    id: "agricole-popup-7-218",
-    name: "Agricole Farm Stop Pop-up",
-    address: "118 N Main St, Chelsea, MI 48118",
-    type: "popup",
-    details: "Pop-up crate dig, turntable on premises to listen to your picks",
-    upcomingEvent: {
-      title: "Pop-up",
-      date: new Date(2026, 6, 18),
-      time: "12pm-4pm",
-    },
-  },
-  {
-    id: "agricole-popup-8-8",
-    name: "Agricole Farm Stop Pop-up",
-    address: "118 N Main St, Chelsea, MI 48118",
-    type: "popup",
-    details: "Dig through crates of records,turntable on premises to listen to your picks",
-    upcomingEvent: {
-      title: "Saturday Morning Record Store!",
-      date: new Date(2026, 7, 8),
-      time: "10am-2pm",
-    },
-  },
-  {
-    id: "agricole-popup-8-15",
-    name: "Agricole Farm Stop Pop-up",
-    address: "118 N Main St, Chelsea, MI 48118",
-    type: "popup",
-    details: "Dig through crates of records,turntable on premises to listen to your picks",
-    upcomingEvent: {
-      title: "Saturday Morning Record Store!",
-      date: new Date(2026, 7, 15),
-      time: "10am-2pm",
-    },
-  },
-  {
-    id: "agricole-popup-8-22",
-    name: "Agricole Farm Stop Pop-up",
-    address: "118 N Main St, Chelsea, MI 48118",
-    type: "popup",
-    details: "Dig through crates of records,turntable on premises to listen to your picks",
-    upcomingEvent: {
-      title: "Saturday Morning Record Store!",
-      date: new Date(2026, 7, 22),
-      time: "10am-2pm",
-    },
-  },
-  {
-    id: "agricole-popup-8-29",
-    name: "Agricole Farm Stop Pop-up",
-    address: "118 N Main St, Chelsea, MI 48118",
-    type: "popup",
-    details: "Dig through crates of records,turntable on premises to listen to your picks",
-    upcomingEvent: {
-      title: "Saturday Morning Record Store!",
-      date: new Date(2026, 7, 29),
-      time: "10am-2pm",
-    },
-  },
-  {
-    id: "Homes-popup-8-2",
-    name: "Homes Campus Pop-up",
-    address: "112 Jackson Plaza, Ann Arbor, MI 48103",
-    type: "popup",
-    details: "Pop-up crate dig, turntable on premises to listen to your picks",
-    upcomingEvent: {
-      title: "Pop-up",
-      date: new Date(2026, 7, 2),
-      time: "3:00-7:00pm",
-    },
-  },
-  {
-    id: "42-North-Vinyl-Night-7-21",
-    name: "Vinyl Night at 42 North Social House",
-    address: "7954 Ann Arbor St, Dexter, MI 48103",
-    type: "popup",
-    details: "Come hang with us for Vinyl Night at 42 North Social House. Crates of records will be on site to browse and purchase. Food and drink specials. We'll be spinning records. Come listen to your picks on 42 North's turntable.",
-    upcomingEvent: {
-      title: "Vinyl Night",
-      date: new Date(2026, 6, 21),
-      time: "6:00-9:00pm",
-    },
-  },
-  {
-    id: "York-Wine-Tasting-9-24",
-    name: "Wine Tasting at York",
-    address: "1928 Packard Ann Arbor, MI 48104",
-    type: "popup",
-    details: "Sip some wine and listen to some records. What else do you need?",
-    upcomingEvent: {
-      title: "Wine Tasting",
-      date: new Date(2026, 8, 24),
-      time: "6:00-9:00pm",
-    },
-  },
-  {
-    id: "York-listening-room-9-10",
-    name: "Curated Listening Bar at York",
-    address: "1928 Packard Ann Arbor, MI 48104",
-    type: "popup",
-    details: "Details Coming...",
-    upcomingEvent: {
-      title: "Wine Tasting",
-      date: new Date(2026, 8, 10),
-      time: "TBD",
-    },
-  },
-  {
-    id: "outreach-box-1",
-    name: "Vinyl Outreach Crate at Withington's",
-    address: "112 Main St, Chelsea, MI 48118",
-    type: "crate",
-    details: "Permanent rotating crate. Ask Jay what's good in the beer section.",
-    jpeg: "/withington_box.jpeg",
-  },
-  {
-    id: "outreach-box-2",
-    name: "Vinyl Outreach Crate at Chelsea Farmers Supply",
-    address: "112 Jackson St, Chelsea, MI 48118",
-    type: "crate",
-    details: "Permanent rotating crate (currently accepting Venmo payment only). "+
-    "Get some tips about growing your plants while you grow your vinyl collection.",
-  }
-
-];
 
 function formatEventDate(date: Date): string {
   return new Intl.DateTimeFormat("en-US", {
@@ -185,37 +20,39 @@ function startOfDayMs(date: Date): number {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }
 
-function isCurrentOrFutureEvent(date: Date | undefined): boolean {
+function isCurrentOrFutureEvent(date: Date | undefined, now: Date): boolean {
   if (!date) return false;
-  return startOfDayMs(date) >= startOfDayMs(new Date());
+  return startOfDayMs(date) >= startOfDayMs(now);
 }
 
-function isPastEvent(date: Date | undefined): boolean {
+function isPastEvent(date: Date | undefined, now: Date): boolean {
   if (!date) return false;
-  return startOfDayMs(date) < startOfDayMs(new Date());
+  return startOfDayMs(date) < startOfDayMs(now);
 }
 
-const CRATE_LOCATIONS = PLACEHOLDER_LOCATIONS.filter(
-  (location) => location.type === "crate",
-);
-const POPUP_LOCATIONS = PLACEHOLDER_LOCATIONS.filter(
-  (location) => location.type === "popup",
-)
-  .filter((location) => isCurrentOrFutureEvent(location.upcomingEvent?.date))
-  .toSorted(
-    (a, b) =>
-      (a.upcomingEvent?.date.getTime() ?? 0) -
-      (b.upcomingEvent?.date.getTime() ?? 0),
-  );
-const PAST_POPUP_LOCATIONS = PLACEHOLDER_LOCATIONS.filter(
-  (location) => location.type === "popup",
-)
-  .filter((location) => isPastEvent(location.upcomingEvent?.date))
-  .toSorted(
-    (a, b) =>
-      (b.upcomingEvent?.date.getTime() ?? 0) -
-      (a.upcomingEvent?.date.getTime() ?? 0),
-  );
+function getCrateLocations(): RecordLocation[] {
+  return LOCATIONS.filter((location) => location.type === "crate");
+}
+
+function getPopupLocations(now: Date): RecordLocation[] {
+  return LOCATIONS.filter((location) => location.type === "popup")
+    .filter((location) => isCurrentOrFutureEvent(location.upcomingEvent?.date, now))
+    .toSorted(
+      (a, b) =>
+        (a.upcomingEvent?.date.getTime() ?? 0) -
+        (b.upcomingEvent?.date.getTime() ?? 0),
+    );
+}
+
+function getPastPopupLocations(now: Date): RecordLocation[] {
+  return LOCATIONS.filter((location) => location.type === "popup")
+    .filter((location) => isPastEvent(location.upcomingEvent?.date, now))
+    .toSorted(
+      (a, b) =>
+        (b.upcomingEvent?.date.getTime() ?? 0) -
+        (a.upcomingEvent?.date.getTime() ?? 0),
+    );
+}
 
 function MapLink({ mapUrl }: { mapUrl?: string }) {
   if (!mapUrl) return null;
@@ -287,7 +124,14 @@ function LocationCard({
   );
 }
 
-export default function RecordLocationsPage() {
+export default async function RecordLocationsPage() {
+  // Wait for the request so upcoming/past filtering uses today's date, not build time.
+  await connection();
+  const now = new Date();
+  const crateLocations = getCrateLocations();
+  const popupLocations = getPopupLocations(now);
+  const pastPopupLocations = getPastPopupLocations(now);
+
   return (
     <div className="relative px-4 py-10 sm:px-6 sm:py-14">
       <Image
@@ -330,7 +174,7 @@ export default function RecordLocationsPage() {
         </p>
 
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-          {CRATE_LOCATIONS.map((location) => (
+          {crateLocations.map((location) => (
             <LocationCard key={location.id} location={location} />
           ))}
         </ul>
@@ -352,8 +196,8 @@ export default function RecordLocationsPage() {
           id="locations"
           className="mt-6 grid gap-4 sm:grid-cols-2"
         >
-          {POPUP_LOCATIONS.length > 0 ? (
-            POPUP_LOCATIONS.map((location) => (
+          {popupLocations.length > 0 ? (
+            popupLocations.map((location) => (
               <LocationCard key={location.id} location={location} />
             ))
           ) : (
@@ -364,7 +208,7 @@ export default function RecordLocationsPage() {
         </ul>
       </section>
 
-      {PAST_POPUP_LOCATIONS.length > 0 ? (
+      {pastPopupLocations.length > 0 ? (
         <section className="mt-10" aria-labelledby="past-events-heading">
           <h2
             id="past-events-heading"
@@ -374,7 +218,7 @@ export default function RecordLocationsPage() {
           </h2>
 
           <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-            {PAST_POPUP_LOCATIONS.map((location) => (
+            {pastPopupLocations.map((location) => (
               <LocationCard
                 key={location.id}
                 location={location}
