@@ -189,7 +189,7 @@ export const LOCATIONS: RecordLocation[] = [
   {
     id: "outreach-box-3",
     name: "Vinyl Outreach Crate at RoosRoast Downtown",
-    address: "117 Lberty St, Chelsea, MI 48104",
+    address: "117 Lberty St, Ann Arbor, MI 48104",
     type: "crate",
     details: "Permanent rotating crate (currently accepting Venmo payment only). Get some vinyl with your morning caffiene fix"+
     "",
