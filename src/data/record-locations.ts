@@ -185,6 +185,14 @@ export const LOCATIONS: RecordLocation[] = [
     type: "crate",
     details: "Permanent rotating crate (currently accepting Venmo payment only). "+
     "Get some tips about growing your plants while you grow your vinyl collection.",
+  },
+  {
+    id: "outreach-box-3",
+    name: "Vinyl Outreach Crate at RoosRoast Downtown",
+    address: "117 Lberty St, Chelsea, MI 48104",
+    type: "crate",
+    details: "Permanent rotating crate (currently accepting Venmo payment only). Get some vinyl with your morning caffiene fix"+
+    "",
   }
 
 ];
