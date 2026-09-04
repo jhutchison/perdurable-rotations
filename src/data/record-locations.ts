@@ -104,7 +104,7 @@ export const LOCATIONS: RecordLocation[] = [
     address: "118 N Main St, Chelsea, MI 48118",
     type: "popup",
     details: "Dig through crates of records, turntable on premises to listen to your picks," +
-    "or just check out somethign new!",
+    "or just check out something new!",
     upcomingEvent: {
       title: "Sunday Morning Record Store!",
       date: new Date(2026, 8, 6),
