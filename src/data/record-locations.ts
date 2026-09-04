@@ -118,6 +118,7 @@ export const LOCATIONS: RecordLocation[] = [
     address: "112 Jackson Plaza, Ann Arbor, MI 48103",
     type: "popup",
     details: "Pop-up crate dig, turntable on premises to listen to your picks",
+    jpeg: "/homes_pop_up.jpeg",
     upcomingEvent: {
       title: "Pop-up",
       date: new Date(2026, 7, 2),
@@ -143,9 +144,10 @@ export const LOCATIONS: RecordLocation[] = [
     address: "112 Jackson Plaza, Ann Arbor, MI 48103",
     type: "popup",
     details: "Pop-up crate dig, turntable on premises to listen to your picks",
+    jpeg: "/homes_pop_up.jpeg",
     upcomingEvent: {
       title: "Pop-up",
-      date: new Date(2026, 1, 1),
+      date: new Date(2026, 10, 1),
       time: "3:00-7:00pm",
     },
   },
@@ -235,8 +237,8 @@ export const LOCATIONS: RecordLocation[] = [
     name: "Vinyl Outreach Crate at RoosRoast Downtown",
     address: "117 Lberty St, Ann Arbor, MI 48104",
     type: "crate",
-    details: "Permanent rotating crate. Get some vinyl with your morning caffiene fix"+
-    "",
+    details: "Permanent rotating crate. Get some vinyl with your morning caffiene fix",
+    jpeg: "/roosroast_box.jpeg",
   }
 
 ];
