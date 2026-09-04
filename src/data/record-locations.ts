@@ -99,6 +99,20 @@ export const LOCATIONS: RecordLocation[] = [
     },
   },
   {
+    id: "agricole-popup-9-6",
+    name: "Agricole Farm Stop",
+    address: "118 N Main St, Chelsea, MI 48118",
+    type: "popup",
+    details: "Dig through crates of records, turntable on premises to listen to your picks," +
+    "or just check out somethign new!",
+    upcomingEvent: {
+      title: "Sunday Morning Record Store!",
+      date: new Date(2026, 8, 6),
+      time: "10am-2pm",
+    },
+  },
+
+  {
     id: "Homes-popup-8-2",
     name: "Homes Campus",
     address: "112 Jackson Plaza, Ann Arbor, MI 48103",
@@ -111,14 +125,27 @@ export const LOCATIONS: RecordLocation[] = [
     },
   },
   {
-    id: "Homes-popup-8-2",
+    id: "Weber's monster record and cd show-10-18",
+    name: "Webers",
+    address: "3050 Jackson Rd, Ann Arbor, MI, United States, 48103",
+    type: "",
+    details: "Come sheck out our table at the record show!",
+    upcomingEvent: {
+      title: "Pop-up",
+      date: new Date(2026, 11, 1),
+      time: "8:00 am-4:00pm",
+    },
+  },
+  
+  {
+    id: "Homes-popup-11-1",
     name: "Homes Campus",
     address: "112 Jackson Plaza, Ann Arbor, MI 48103",
     type: "popup",
     details: "Pop-up crate dig, turntable on premises to listen to your picks",
     upcomingEvent: {
       title: "Pop-up",
-      date: new Date(2026, 9, 18),
+      date: new Date(2026, 1, 1),
       time: "3:00-7:00pm",
     },
   },
@@ -135,7 +162,19 @@ export const LOCATIONS: RecordLocation[] = [
     },
   },
   {
-    id: "42-North-Vinyl-Night-7-21",
+    id: "42-North-Vinyl-Night-9-29",
+    name: "Vinyl Night at 42 North Social House",
+    address: "7954 Ann Arbor St, Dexter, MI 48103",
+    type: "popup",
+    details: "Come hang with us for Vinyl Night at 42 North Social House. Crates of records will be on site to browse and purchase. Food and drink specials. We'll be spinning records. Come listen to your picks on 42 North's turntable.",
+    upcomingEvent: {
+      title: "Vinyl Night",
+      date: new Date(2026, 8, 29),
+      time: "6:00-9:00pm",
+    },
+  },
+  {
+    id: "42-North-Vinyl-Night-8-25",
     name: "42 North Social House",
     address: "7954 Ann Arbor St, Dexter, MI 48103",
     type: "popup",
@@ -163,11 +202,16 @@ export const LOCATIONS: RecordLocation[] = [
     name: "Curated Listening Bar at York",
     address: "1928 Packard Ann Arbor, MI 48104",
     type: "popup",
-    details: "Details Coming...",
+    jpeg: "/listening_room_poster.jpg",
+    details: "Dedicated room for focused "+
+          "intentional listening. Sessions "+
+          "throughout the evening spanning "+
+          "varied themes, genres and vibes."+ 
+          " Live blues in the courtyard!",
     upcomingEvent: {
       title: "Listening Bar",
       date: new Date(2026, 8, 10),
-      time: "TBD",
+      time: "5:30-9:30pm",
     },
   },
   {
@@ -183,7 +227,7 @@ export const LOCATIONS: RecordLocation[] = [
     name: "Vinyl Outreach Crate at Chelsea Farmers Supply",
     address: "112 Jackson St, Chelsea, MI 48118",
     type: "crate",
-    details: "Permanent rotating crate (currently accepting Venmo payment only). "+
+    details: "Permanent rotating crate. "+
     "Get some tips about growing your plants while you grow your vinyl collection.",
   },
   {
@@ -191,7 +235,7 @@ export const LOCATIONS: RecordLocation[] = [
     name: "Vinyl Outreach Crate at RoosRoast Downtown",
     address: "117 Lberty St, Ann Arbor, MI 48104",
     type: "crate",
-    details: "Permanent rotating crate (currently accepting Venmo payment only). Get some vinyl with your morning caffiene fix"+
+    details: "Permanent rotating crate. Get some vinyl with your morning caffiene fix"+
     "",
   }
 
