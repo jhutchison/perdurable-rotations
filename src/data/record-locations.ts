@@ -113,6 +113,59 @@ export const LOCATIONS: RecordLocation[] = [
   },
 
   {
+    id: "agricole-popup-10-4",
+    name: "Agricole Farm Stop",
+    address: "118 N Main St, Chelsea, MI 48118",
+    type: "popup",
+    details: "Dig through crates of records, turntable on premises to listen to your picks," +
+    "or just check out something new!",
+    upcomingEvent: {
+      title: "Sunday Morning Record Store!",
+      date: new Date(2026, 9, 4),
+      time: "10am-2pm",
+    },
+  },
+  {
+    id: "agricole-popup-10-11",
+    name: "Agricole Farm Stop",
+    address: "118 N Main St, Chelsea, MI 48118",
+    type: "popup",
+    details: "Dig through crates of records, turntable on premises to listen to your picks," +
+    "or just check out something new!",
+    upcomingEvent: {
+      title: "Sunday Morning Record Store!",
+      date: new Date(2026, 9, 11),
+      time: "10am-2pm",
+    },
+  },
+  {
+    id: "agricole-popup-11-08",
+    name: "Agricole Farm Stop",
+    address: "118 N Main St, Chelsea, MI 48118",
+    type: "popup",
+    details: "Dig through crates of records, turntable on premises to listen to your picks," +
+    "or just check out something new!",
+    upcomingEvent: {
+      title: "Sunday Morning Record Store!",
+      date: new Date(2026, 10, 8),
+      time: "10am-2pm",
+    },
+  },
+  {
+    id: "agricole-popup-11-14",
+    name: "Agricole Farm Stop",
+    address: "118 N Main St, Chelsea, MI 48118",
+    type: "popup",
+    details: "Dig through crates of records, turntable on premises to listen to your picks," +
+    "or just check out something new!",
+    upcomingEvent: {
+      title: "Saturday Morning Record Store!",
+      date: new Date(2026, 10, 14),
+      time: "10am-2pm",
+    },
+  },
+
+  {
     id: "Homes-popup-8-2",
     name: "Homes Campus",
     address: "112 Jackson Plaza, Ann Arbor, MI 48103",
@@ -239,6 +292,14 @@ export const LOCATIONS: RecordLocation[] = [
     type: "crate",
     details: "Permanent rotating crate. Get some vinyl with your morning caffiene fix",
     jpeg: "/roosroast_box.jpeg",
+  },
+  {
+    id: "outreach-box-4",
+    name: "Vinyl Outreach Crate at Espy Cafe",
+    address: "404 Huron St, Ann Arbor, MI 48104",
+    type: "crate",
+    details: "Permanent rotating crate. Community vibes, coffee, and vinyl. Mmmm.....",
+    jpeg: "",
   }
 
 ];
