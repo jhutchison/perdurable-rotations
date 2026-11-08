@@ -152,7 +152,7 @@ export const LOCATIONS: RecordLocation[] = [
     },
   },
   {
-    id: "agricole-popup-11-14",
+    id: "agricole-popup-12-13",
     name: "Agricole Farm Stop",
     address: "118 N Main St, Chelsea, MI 48118",
     type: "popup",
@@ -160,9 +160,10 @@ export const LOCATIONS: RecordLocation[] = [
     "or just check out something new!",
     upcomingEvent: {
       title: "Saturday Morning Record Store!",
-      date: new Date(2026, 10, 14),
+      date: new Date(2026, 11, 13),
       time: "10am-2pm",
     },
+    jpeg:"/agricole_pop_up.jpg"
   },
 
   {
@@ -253,6 +254,18 @@ export const LOCATIONS: RecordLocation[] = [
     },
   },
   {
+    id: "York-Wine-Tasting-9-24",
+    name: "Wine Tasting at York",
+    address: "1928 Packard Ann Arbor, MI 48104",
+    type: "popup",
+    details: "Sip some wine and listen to some records. What else do you need?",
+    upcomingEvent: {
+      title: "Wine Tasting",
+      date: new Date(2026, 10, 19),
+      time: "6:00-9:00pm",
+    },
+  },
+  {
     id: "York-listening-room-9-10",
     name: "Curated Listening Bar at York",
     address: "1928 Packard Ann Arbor, MI 48104",
@@ -266,6 +279,23 @@ export const LOCATIONS: RecordLocation[] = [
     upcomingEvent: {
       title: "Listening Bar",
       date: new Date(2026, 8, 10),
+      time: "5:30-9:30pm",
+    },
+  },
+  {
+    id: "York-listening-room-12-10",
+    name: "Curated Listening Bar at York",
+    address: "1928 Packard Ann Arbor, MI 48104",
+    type: "popup",
+    jpeg: "/listening_room_poster.jpg",
+    details: "Dedicated room for focused "+
+          "intentional listening. Sessions "+
+          "throughout the evening spanning "+
+          "varied themes, genres and vibes."+ 
+          " Live blues in the courtyard!",
+    upcomingEvent: {
+      title: "Listening Bar",
+      date: new Date(2026, 11, 10),
       time: "5:30-9:30pm",
     },
   },
@@ -300,6 +330,14 @@ export const LOCATIONS: RecordLocation[] = [
     type: "crate",
     details: "Permanent rotating crate. Community vibes, coffee, and vinyl. Mmmm.....",
     jpeg: "",
+  },
+  {
+    id: "outreach-box-5",
+    name: "Vinyl Outreach Crate at Agricole",
+    address: "118 N Main St, Chelsea, MI 48118",
+    type: "crate",
+    details: "Permanent rotating crate. Come check out all the cool things happening at Agricole these days.",
+    jpeg: "/agricole_box.jpeg",
   }
 
 ];
