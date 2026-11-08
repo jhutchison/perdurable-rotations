@@ -275,7 +275,7 @@ export const LOCATIONS: RecordLocation[] = [
     address: "112 Main St, Chelsea, MI 48118",
     type: "crate",
     details: "Permanent rotating crate. Ask Jay what's good in the beer section.",
-    jpeg: "/withington_box.jpeg",
+    jpeg: "/withington_box_v2.jpeg",
   },
   {
     id: "outreach-box-2",
