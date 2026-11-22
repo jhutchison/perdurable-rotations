@@ -329,7 +329,7 @@ export const LOCATIONS: RecordLocation[] = [
     address: "404 Huron St, Ann Arbor, MI 48104",
     type: "crate",
     details: "Permanent rotating crate. Community vibes, coffee, and vinyl. Mmmm.....",
-    jpeg: "",
+    jpeg: "/espy_box.jpeg",
   },
   {
     id: "outreach-box-5",
