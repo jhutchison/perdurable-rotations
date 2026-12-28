@@ -37,35 +37,38 @@ export async function initializeHelcimCheckout(
   return { checkoutToken: json.checkoutToken, secretToken: json.secretToken };
 }
 
-/** JSON with sorted keys, no whitespace, non-ASCII escaped as \uXXXX. */
-function canonicalJson(value: unknown): string {
-  const sorted = (v: unknown): unknown => {
-    if (Array.isArray(v)) return v.map(sorted);
-    if (v && typeof v === "object") {
-      return Object.fromEntries(
-        Object.keys(v as object)
-          .sort()
-          .map((k) => [k, sorted((v as Record<string, unknown>)[k])]),
-      );
-    }
-    return v;
-  };
-  return JSON.stringify(sorted(value)).replace(
-    /[\u0080-￿]/g,
+/**
+ * Compact JSON in the order Helcim sent the fields, with non-ASCII characters
+ * escaped as \uXXXX. Do not sort the keys: that changes the hash.
+ */
+function compactJson(value: unknown): string {
+  return JSON.stringify(value).replace(
+    /[\u0080-\uffff]/g,
     (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`,
   );
 }
 
-/** Checks the response hash: sha256(canonical(data) + secretToken). */
+/**
+ * Checks the response hash: sha256(json(data) + secretToken).
+ * Helcim's PHP sample writes "/" as "\/" and its Python sample does not, so
+ * accept either. Both still require the secretToken.
+ */
 export function verifyHelcimHash(
   data: unknown,
   receivedHash: string,
   secretToken: string,
 ): boolean {
-  const expected = createHash("sha256")
-    .update(canonicalJson(data) + secretToken)
-    .digest("hex");
-  const a = Buffer.from(expected);
-  const b = Buffer.from(receivedHash.toLowerCase());
-  return a.length === b.length && timingSafeEqual(a, b);
+  const received = Buffer.from(receivedHash.toLowerCase());
+  const json = compactJson(data);
+  return [json, json.replace(/\//g, "\\/")].some((candidate) => {
+    const expected = Buffer.from(
+      createHash("sha256")
+        .update(candidate + secretToken)
+        .digest("hex"),
+    );
+    return (
+      expected.length === received.length &&
+      timingSafeEqual(expected, received)
+    );
+  });
 }

@@ -11,6 +11,19 @@ type HelcimSuccess = {
   hash?: string;
 };
 
+/**
+ * Accepts both `{ data, hash }` and `{ status, data: { data, hash } }`.
+ * Helcim's docs are unclear about which one the payment window sends.
+ */
+function readHelcimMessage(eventMessage: unknown): HelcimSuccess | null {
+  try {
+    const parsed = JSON.parse(String(eventMessage));
+    return typeof parsed?.data?.hash === "string" ? parsed.data : parsed;
+  } catch {
+    return null;
+  }
+}
+
 export async function POST(request: Request) {
   let body: { session?: unknown; eventMessage?: unknown };
   try {
@@ -28,10 +41,8 @@ export async function POST(request: Request) {
     );
   }
 
-  let message: HelcimSuccess;
-  try {
-    message = JSON.parse(String(body.eventMessage)) as HelcimSuccess;
-  } catch {
+  const message = readHelcimMessage(body.eventMessage);
+  if (!message) {
     return Response.json({ error: "Invalid payment response." }, { status: 400 });
   }
 
