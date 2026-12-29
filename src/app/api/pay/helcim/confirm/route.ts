@@ -7,21 +7,44 @@ import { signReceipt } from "@/lib/receipt";
 export const runtime = "nodejs";
 
 type HelcimSuccess = {
-  data?: Record<string, unknown>;
-  hash?: string;
+  data: Record<string, unknown>;
+  hash: string;
 };
 
+/** Parses JSON text; returns anything else unchanged. */
+function fromJson(value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
+  }
+}
+
 /**
- * Accepts both `{ data, hash }` and `{ status, data: { data, hash } }`.
- * Helcim's docs are unclear about which one the payment window sends.
+ * Finds the `{ data, hash }` pair in Helcim's reply. It may arrive as text or
+ * as an object, and may be wrapped in one or more outer `data` layers.
  */
 function readHelcimMessage(eventMessage: unknown): HelcimSuccess | null {
-  try {
-    const parsed = JSON.parse(String(eventMessage));
-    return typeof parsed?.data?.hash === "string" ? parsed.data : parsed;
-  } catch {
-    return null;
+  let node = fromJson(eventMessage);
+  for (let depth = 0; depth < 4 && node && typeof node === "object"; depth++) {
+    const { data, hash } = node as { data?: unknown; hash?: unknown };
+    const inner = fromJson(data);
+    if (typeof hash === "string" && inner && typeof inner === "object") {
+      return { data: inner as Record<string, unknown>, hash };
+    }
+    node = inner;
   }
+  return null;
+}
+
+/** Field names and types only, so logs hold no payment details. */
+function describeShape(value: unknown, depth = 0): unknown {
+  const node = fromJson(value);
+  if (!node || typeof node !== "object" || depth > 3) return typeof node;
+  return Object.fromEntries(
+    Object.entries(node).map(([k, v]) => [k, describeShape(v, depth + 1)]),
+  );
 }
 
 export async function POST(request: Request) {
@@ -43,13 +66,13 @@ export async function POST(request: Request) {
 
   const message = readHelcimMessage(body.eventMessage);
   if (!message) {
+    console.error(
+      "Unrecognized Helcim response:",
+      JSON.stringify(describeShape(body.eventMessage)),
+    );
     return Response.json({ error: "Invalid payment response." }, { status: 400 });
   }
-
   const { data, hash } = message;
-  if (!data || typeof hash !== "string") {
-    return Response.json({ error: "Invalid payment response." }, { status: 400 });
-  }
 
   // 1. The response really came from Helcim for THIS checkout.
   if (!verifyHelcimHash(data, hash, session.s)) {
