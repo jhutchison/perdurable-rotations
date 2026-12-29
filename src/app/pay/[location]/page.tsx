@@ -29,8 +29,8 @@ export default async function PayPage({ params }: Props) {
       </h1>
       {!spot.staffed ? (
         <p className="mt-3 text-[var(--color-foreground-muted)]">
-          This crate runs on the honor system. Add up your picks, pay below,
-          and keep your receipt.
+          This crate runs on the honor system. Add up your picks, pay below
+          before you leave.
         </p>
       ) : null}
       <div className="mt-8">

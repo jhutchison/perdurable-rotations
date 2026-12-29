@@ -1,15 +1,13 @@
 import { Resend } from "resend";
 import { formatCents } from "@/lib/money";
 
+type PaymentInfo = { cents: number; spotName: string };
+
 /**
- * Emails the owner when a card payment is confirmed. Never throws: a failed
- * email must not make a paid customer see an error.
+ * Emails the owner. Never throws: a failed email must not stop a customer
+ * from getting their receipt or payment link.
  */
-export async function notifyCardPayment(info: {
-  cents: number;
-  spotName: string;
-  transactionId: string;
-}) {
+async function emailOwner(subject: string, lines: string[]) {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.CONTACT_FROM_EMAIL;
   const to = process.env.PAYMENT_NOTIFY_TO_EMAIL ?? process.env.CONTACT_TO_EMAIL;
@@ -18,18 +16,44 @@ export async function notifyCardPayment(info: {
     return;
   }
   try {
-    await new Resend(apiKey).emails.send({
+    const time = new Date().toLocaleString("en-US", { timeZone: "America/Detroit" });
+    const { error } = await new Resend(apiKey).emails.send({
       from,
       to,
-      subject: `Card payment ${formatCents(info.cents)} at ${info.spotName}`,
-      text: [
-        `Amount: ${formatCents(info.cents)}`,
-        `Location: ${info.spotName}`,
-        `Helcim transaction ID: ${info.transactionId}`,
-        `Time: ${new Date().toLocaleString("en-US", { timeZone: "America/Detroit" })}`,
-      ].join("\n"),
+      subject,
+      text: [...lines, `Time: ${time}`].join("\n"),
     });
+    if (error) console.error("Payment email failed:", error.message);
   } catch (e) {
     console.error("Payment email failed:", e instanceof Error ? e.message : e);
   }
+}
+
+/** Sent when a card payment is confirmed. */
+export async function notifyCardPayment(
+  info: PaymentInfo & { transactionId: string },
+) {
+  await emailOwner(
+    `Card payment ${formatCents(info.cents)} at ${info.spotName}`,
+    [
+      `Amount: ${formatCents(info.cents)}`,
+      `Location: ${info.spotName}`,
+      `Helcim transaction ID: ${info.transactionId}`,
+    ],
+  );
+}
+
+/** Sent when someone starts a Venmo payment. No money has been confirmed. */
+export async function notifyVenmoStarted(info: PaymentInfo & { code: string }) {
+  await emailOwner(
+    `Venmo started, NOT confirmed: ${formatCents(info.cents)} at ${info.spotName}`,
+    [
+      "Someone started a Venmo payment. This does not mean they paid.",
+      "Look for the code in your Venmo history and check the amount.",
+      "",
+      `Amount: ${formatCents(info.cents)}`,
+      `Location: ${info.spotName}`,
+      `Venmo code: ${info.code}`,
+    ],
+  );
 }

@@ -1,6 +1,8 @@
 import { randomInt } from "node:crypto";
 import { getPaySpot } from "@/data/pay-spots";
 import { checkAmountRange, parseAmountToCents } from "@/lib/money";
+import { notifyVenmoStarted } from "@/lib/notify";
+import { clientIp, isRateLimited } from "@/lib/rate-limit";
 import { signReceipt } from "@/lib/receipt";
 
 export const runtime = "nodejs";
@@ -18,10 +20,18 @@ function makeCode(): string {
 /**
  * Venmo has no confirmation callback for a plain profile link, so this route
  * only prepares the payment: it issues a code that goes into the Venmo note
- * and a signed receipt the customer can show. The clerk (or you) match the
- * code in the Venmo app/history.
+ * and a signed "not yet paid" page. It emails the owner that a payment was
+ * started; match the code in the Venmo app/history.
  */
 export async function POST(request: Request) {
+  // Each start sends an email, so cap repeats.
+  if (isRateLimited(`venmo-start:${clientIp(request)}`, 20, 60 * 60 * 1000)) {
+    return Response.json(
+      { error: "Too many attempts. Please try again in a bit." },
+      { status: 429 },
+    );
+  }
+
   let body: { slug?: unknown; amount?: unknown };
   try {
     body = await request.json();
@@ -46,14 +56,17 @@ export async function POST(request: Request) {
     );
   }
 
+  const code = makeCode();
   const token = signReceipt({
     v: 1,
     m: "venmo",
     c: cents,
     l: spot.slug,
     t: Math.floor(Date.now() / 1000),
-    r: makeCode(),
+    r: code,
   });
+
+  await notifyVenmoStarted({ cents, spotName: spot.name, code });
 
   return Response.json({ receiptUrl: `/receipt/${token}` });
 }

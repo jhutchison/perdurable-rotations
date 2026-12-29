@@ -54,7 +54,7 @@ export default async function ReceiptPage({ params }: Props) {
     <div className="mx-auto max-w-lg px-4 py-10 sm:px-6">
       <div className="rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm">
         <p className="text-sm font-semibold uppercase tracking-wide text-[var(--color-foreground-muted)]">
-          Perdurable Rotations · Receipt
+          Perdurable Rotations · {isCard ? "Receipt" : "Payment request"}
         </p>
 
         {isCard ? (
@@ -66,10 +66,10 @@ export default async function ReceiptPage({ params }: Props) {
           </p>
         ) : (
           <p
-            className="mt-4 inline-block rounded-full border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-3 py-1 text-sm font-semibold text-[var(--color-foreground)]"
+            className="mt-4 rounded-lg border-4 border-dashed border-[var(--color-accent)] px-3 py-2 text-xl font-bold text-[var(--color-foreground)]"
             role="status"
           >
-            Venmo · staff will confirm
+            NOT YET PAID: finish in Venmo
           </p>
         )}
 
@@ -129,7 +129,18 @@ export default async function ReceiptPage({ params }: Props) {
               Tap <strong>Open Venmo</strong> and send the payment. Keep the
               note exactly as filled in.
             </li>
-            <li>Come back to this page and show it to the clerk.</li>
+            {spot && !spot.staffed ? (
+              <li>
+                Send it before you leave. Your Venmo confirmation is your proof
+                of payment.
+              </li>
+            ) : (
+              <li>
+                Show the clerk your Venmo confirmation screen, with the amount
+                and code <span className="font-mono">{receipt.r}</span>. This
+                page is not proof of payment.
+              </li>
+            )}
           </ol>
           {link ? (
             <a
