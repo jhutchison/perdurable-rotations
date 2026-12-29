@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { CheckoutButton } from "@/components/CheckoutButton";
 import { DiscogsSearch } from "@/components/DiscogsSearch";
 
 export const metadata: Metadata = {
   title: "Catalog",
-  description: "Browse upcoming listings, search Discogs, and try checkout.",
+  description: "Browse upcoming listings and search Discogs.",
 };
 
 const PLACEHOLDER_LISTINGS = [
@@ -36,8 +35,7 @@ export default function CatalogPage() {
       </h1>
       <p className="mt-3 max-w-2xl text-[var(--color-foreground-muted)]">
         Placeholder listings stand in until inventory is connected to a
-        database. Use Discogs search to preview how we will enrich records, and
-        Stripe for a sample purchase flow.
+        database. Use Discogs search to preview how we will enrich records.
       </p>
 
       <section
@@ -72,37 +70,8 @@ export default function CatalogPage() {
         </ul>
       </section>
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-2 lg:items-start">
+      <div className="mt-12">
         <DiscogsSearch />
-        <section
-          className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm"
-          aria-labelledby="checkout-heading"
-        >
-          <h2
-            id="checkout-heading"
-            className="text-lg font-semibold text-[var(--color-foreground)]"
-          >
-            Sample checkout
-          </h2>
-          <p className="mt-1 text-sm text-[var(--color-foreground-muted)]">
-            Requires{" "}
-            <code className="rounded bg-[var(--color-surface-muted)] px-1 py-0.5 text-xs">
-              STRIPE_SECRET_KEY
-            </code>
-            ,{" "}
-            <code className="rounded bg-[var(--color-surface-muted)] px-1 py-0.5 text-xs">
-              STRIPE_PRICE_ID
-            </code>
-            , and{" "}
-            <code className="rounded bg-[var(--color-surface-muted)] px-1 py-0.5 text-xs">
-              NEXT_PUBLIC_APP_URL
-            </code>{" "}
-            in your environment.
-          </p>
-          <div className="mt-4">
-            <CheckoutButton />
-          </div>
-        </section>
       </div>
     </div>
   );
