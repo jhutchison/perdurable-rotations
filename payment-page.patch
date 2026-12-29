@@ -1,0 +1,2033 @@
+diff --git a/.env.example b/.env.example
+new file mode 100644
+index 0000000..0d25f39
+--- /dev/null
++++ b/.env.example
+@@ -0,0 +1,13 @@
++# Payment page
++HELCIM_API_TOKEN=            # Helcim > All Tools > Integrations > API Access Configuration
++VENMO_BUSINESS_USERNAME=     # your Venmo business profile username, no @
++RECEIPT_SECRET=              # long random string, e.g. `openssl rand -base64 32`
++PAYMENT_NOTIFY_TO_EMAIL=     # optional; falls back to CONTACT_TO_EMAIL
++
++# Existing (contact form + payment emails)
++RESEND_API_KEY=
++CONTACT_FROM_EMAIL=
++CONTACT_TO_EMAIL=
++
++# Public site URL, used by scripts/generate-qr.mjs
++NEXT_PUBLIC_APP_URL=
+diff --git a/.gitignore b/.gitignore
+index 5ef6a52..5837a4c 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -39,3 +39,7 @@ yarn-error.log*
+ # typescript
+ *.tsbuildinfo
+ next-env.d.ts
++
++# but keep the template
++!.env.example
++/qr-codes/
+diff --git a/package-lock.json b/package-lock.json
+index e2de3a5..fb6f937 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -11,8 +11,7 @@
+         "next": "16.2.2",
+         "react": "19.2.4",
+         "react-dom": "19.2.4",
+-        "resend": "^6.12.2",
+-        "stripe": "^22.0.0"
++        "resend": "^6.12.2"
+       },
+       "devDependencies": {
+         "@axe-core/cli": "^4.11.1",
+@@ -22,6 +21,7 @@
+         "@types/react-dom": "^19",
+         "eslint": "^9",
+         "eslint-config-next": "16.2.2",
++        "qrcode": "^1.5.4",
+         "tailwindcss": "^4",
+         "typescript": "^5",
+         "wait-on": "^9.0.4"
+@@ -1676,7 +1676,7 @@
+       "version": "20.19.39",
+       "resolved": "https://registry.npmjs.org/@types/node/-/node-20.19.39.tgz",
+       "integrity": "sha512-orrrD74MBUyK8jOAD/r0+lfa1I2MO6I+vAkmAWzMYbCcgrN4lCrmK52gRFQq/JRxfYPfonkr4b0jcY7Olqdqbw==",
+-      "devOptional": true,
++      "dev": true,
+       "license": "MIT",
+       "dependencies": {
+         "undici-types": "~6.21.0"
+@@ -2327,6 +2327,16 @@
+         "url": "https://github.com/sponsors/epoberezkin"
+       }
+     },
++    "node_modules/ansi-regex": {
++      "version": "5.0.1",
++      "resolved": "https://registry.npmjs.org/ansi-regex/-/ansi-regex-5.0.1.tgz",
++      "integrity": "sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=8"
++      }
++    },
+     "node_modules/ansi-styles": {
+       "version": "4.3.0",
+       "resolved": "https://registry.npmjs.org/ansi-styles/-/ansi-styles-4.3.0.tgz",
+@@ -2762,6 +2772,16 @@
+         "node": ">=6"
+       }
+     },
++    "node_modules/camelcase": {
++      "version": "5.3.1",
++      "resolved": "https://registry.npmjs.org/camelcase/-/camelcase-5.3.1.tgz",
++      "integrity": "sha512-L28STB170nwWS63UjtlEOE3dldQApaJXZkOI1uMFfzf3rRuPegHaHesyee+YxQ+W6SvRDQV6UrdOdRiR153wJg==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=6"
++      }
++    },
+     "node_modules/caniuse-lite": {
+       "version": "1.0.30001786",
+       "resolved": "https://registry.npmjs.org/caniuse-lite/-/caniuse-lite-1.0.30001786.tgz",
+@@ -2828,6 +2848,18 @@
+       "integrity": "sha512-IV3Ou0jSMzZrd3pZ48nLkT9DA7Ag1pnPzaiQhpW7c3RbcqqzvzzVu+L8gfqMp/8IM2MQtSiqaCxrrcfu8I8rMA==",
+       "license": "MIT"
+     },
++    "node_modules/cliui": {
++      "version": "6.0.0",
++      "resolved": "https://registry.npmjs.org/cliui/-/cliui-6.0.0.tgz",
++      "integrity": "sha512-t6wbgtoCXvAzst7QgXxJYqPt0usEfbgQdftEPbLL/cvv6HPE5VgvqCuAIDR0NgU52ds6rFwqrgakNLrHEjCbrQ==",
++      "dev": true,
++      "license": "ISC",
++      "dependencies": {
++        "string-width": "^4.2.0",
++        "strip-ansi": "^6.0.0",
++        "wrap-ansi": "^6.2.0"
++      }
++    },
+     "node_modules/color-convert": {
+       "version": "2.0.1",
+       "resolved": "https://registry.npmjs.org/color-convert/-/color-convert-2.0.1.tgz",
+@@ -3020,6 +3052,16 @@
+         }
+       }
+     },
++    "node_modules/decamelize": {
++      "version": "1.2.0",
++      "resolved": "https://registry.npmjs.org/decamelize/-/decamelize-1.2.0.tgz",
++      "integrity": "sha512-z2S+W9X73hAUUki+N+9Za2lBlun89zigOyGrsax+KUQ6wKW4ZoWpEYBkGhQjwAjjDCkWxhY0VKEhk8wzY7F5cA==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=0.10.0"
++      }
++    },
+     "node_modules/deep-is": {
+       "version": "0.1.4",
+       "resolved": "https://registry.npmjs.org/deep-is/-/deep-is-0.1.4.tgz",
+@@ -3098,6 +3140,13 @@
+         "node": ">=8"
+       }
+     },
++    "node_modules/dijkstrajs": {
++      "version": "1.0.3",
++      "resolved": "https://registry.npmjs.org/dijkstrajs/-/dijkstrajs-1.0.3.tgz",
++      "integrity": "sha512-qiSlmBq9+BCdCA/L46dw8Uy93mloxsPSbwnm5yrKn2vMPiy8KyAskTF6zuV/j5BMsmOGZDPs7KjU+mjb670kfA==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/doctrine": {
+       "version": "2.1.0",
+       "resolved": "https://registry.npmjs.org/doctrine/-/doctrine-2.1.0.tgz",
+@@ -4097,6 +4146,16 @@
+         "node": ">=6.9.0"
+       }
+     },
++    "node_modules/get-caller-file": {
++      "version": "2.0.5",
++      "resolved": "https://registry.npmjs.org/get-caller-file/-/get-caller-file-2.0.5.tgz",
++      "integrity": "sha512-DyFP3BM/3YHTQOCUL/w0OZHR0lpKeGrxotcHWcqNEdnltqFwXVfhEBQ94eIo34AfQpo0rGki4cyIiftY06h2Fg==",
++      "dev": true,
++      "license": "ISC",
++      "engines": {
++        "node": "6.* || 8.* || >= 10.*"
++      }
++    },
+     "node_modules/get-intrinsic": {
+       "version": "1.3.0",
+       "resolved": "https://registry.npmjs.org/get-intrinsic/-/get-intrinsic-1.3.0.tgz",
+@@ -4670,6 +4729,16 @@
+         "url": "https://github.com/sponsors/ljharb"
+       }
+     },
++    "node_modules/is-fullwidth-code-point": {
++      "version": "3.0.0",
++      "resolved": "https://registry.npmjs.org/is-fullwidth-code-point/-/is-fullwidth-code-point-3.0.0.tgz",
++      "integrity": "sha512-zymm5+u+sCsSWyD9qNaejV3DFvhCKclKdizYaJUuHA83RLjb7nSuGnddCHGv0hk+KY7BMAlsWeK4Ueg6EV6XQg==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=8"
++      }
++    },
+     "node_modules/is-generator-function": {
+       "version": "1.1.2",
+       "resolved": "https://registry.npmjs.org/is-generator-function/-/is-generator-function-1.1.2.tgz",
+@@ -5904,6 +5973,16 @@
+         "url": "https://github.com/sponsors/sindresorhus"
+       }
+     },
++    "node_modules/p-try": {
++      "version": "2.2.0",
++      "resolved": "https://registry.npmjs.org/p-try/-/p-try-2.2.0.tgz",
++      "integrity": "sha512-R4nPAVTAU0B9D35/Gk3uJf/7XYbQcyohSKdvAxIRSNghFl4e71hVoGnBNQz9cWaXxO2I10KTC+3jMdvvoKw6dQ==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=6"
++      }
++    },
+     "node_modules/pac-proxy-agent": {
+       "version": "7.2.0",
+       "resolved": "https://registry.npmjs.org/pac-proxy-agent/-/pac-proxy-agent-7.2.0.tgz",
+@@ -6011,6 +6090,16 @@
+         "url": "https://github.com/sponsors/jonschlinkert"
+       }
+     },
++    "node_modules/pngjs": {
++      "version": "5.0.0",
++      "resolved": "https://registry.npmjs.org/pngjs/-/pngjs-5.0.0.tgz",
++      "integrity": "sha512-40QW5YalBNfQo5yRYmiw7Yz6TKKVr3h6970B2YE+3fQpsWcrbj1PzJgxeJ19DRQjhMbKPIuMY8rFaXc8moolVw==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=10.13.0"
++      }
++    },
+     "node_modules/possible-typed-array-names": {
+       "version": "1.1.0",
+       "resolved": "https://registry.npmjs.org/possible-typed-array-names/-/possible-typed-array-names-1.1.0.tgz",
+@@ -6153,6 +6242,24 @@
+         "node": ">=6"
+       }
+     },
++    "node_modules/qrcode": {
++      "version": "1.5.4",
++      "resolved": "https://registry.npmjs.org/qrcode/-/qrcode-1.5.4.tgz",
++      "integrity": "sha512-1ca71Zgiu6ORjHqFBDpnSMTR2ReToX4l1Au1VFLyVeBTFavzQnv5JxMFr3ukHVKpSrSA2MCk0lNJSykjUfz7Zg==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "dijkstrajs": "^1.0.1",
++        "pngjs": "^5.0.0",
++        "yargs": "^15.3.1"
++      },
++      "bin": {
++        "qrcode": "bin/qrcode"
++      },
++      "engines": {
++        "node": ">=10.13.0"
++      }
++    },
+     "node_modules/queue-microtask": {
+       "version": "1.2.3",
+       "resolved": "https://registry.npmjs.org/queue-microtask/-/queue-microtask-1.2.3.tgz",
+@@ -6269,6 +6376,23 @@
+         "url": "https://github.com/sponsors/ljharb"
+       }
+     },
++    "node_modules/require-directory": {
++      "version": "2.1.1",
++      "resolved": "https://registry.npmjs.org/require-directory/-/require-directory-2.1.1.tgz",
++      "integrity": "sha512-fGxEI7+wsG9xrvdjsrlmL22OMTTiHRwAMroiEeMgq8gzoLC/PQr7RsRDSTLUg/bZAZtF+TVIkHc6/4RIKrui+Q==",
++      "dev": true,
++      "license": "MIT",
++      "engines": {
++        "node": ">=0.10.0"
++      }
++    },
++    "node_modules/require-main-filename": {
++      "version": "2.0.0",
++      "resolved": "https://registry.npmjs.org/require-main-filename/-/require-main-filename-2.0.0.tgz",
++      "integrity": "sha512-NKN5kMDylKuldxYLSUfrbo5Tuzh4hd+2E8NPPX02mZtn1VuREQToYe/ZdlJy+J3uCpfaiGF05e7B8W0iXbQHmg==",
++      "dev": true,
++      "license": "ISC"
++    },
+     "node_modules/resend": {
+       "version": "6.12.2",
+       "resolved": "https://registry.npmjs.org/resend/-/resend-6.12.2.tgz",
+@@ -6483,6 +6607,13 @@
+         "semver": "bin/semver.js"
+       }
+     },
++    "node_modules/set-blocking": {
++      "version": "2.0.0",
++      "resolved": "https://registry.npmjs.org/set-blocking/-/set-blocking-2.0.0.tgz",
++      "integrity": "sha512-KiKBS8AnWGEyLzofFfmvKwpdPzqiy16LvQfK3yv/fVH7Bj13/wl3JSR1J+rfgRE9q7xUJK4qvgS8raSOeLUehw==",
++      "dev": true,
++      "license": "ISC"
++    },
+     "node_modules/set-function-length": {
+       "version": "1.2.2",
+       "resolved": "https://registry.npmjs.org/set-function-length/-/set-function-length-1.2.2.tgz",
+@@ -6798,6 +6929,28 @@
+         "safe-buffer": "~5.1.0"
+       }
+     },
++    "node_modules/string-width": {
++      "version": "4.2.3",
++      "resolved": "https://registry.npmjs.org/string-width/-/string-width-4.2.3.tgz",
++      "integrity": "sha512-wKyQRQpjJ0sIp62ErSZdGsjMJWsap5oRNihHhu6G7JVO/9jIB6UyevL+tXuOqrng8j/cxKTWyWUwvSTriiZz/g==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "emoji-regex": "^8.0.0",
++        "is-fullwidth-code-point": "^3.0.0",
++        "strip-ansi": "^6.0.1"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
++    "node_modules/string-width/node_modules/emoji-regex": {
++      "version": "8.0.0",
++      "resolved": "https://registry.npmjs.org/emoji-regex/-/emoji-regex-8.0.0.tgz",
++      "integrity": "sha512-MSjYzcWNOA0ewAHpz0MxpYFvwg6yjy1NG3xteoqz644VCo/RPgnr1/GGt+ic3iJTzQ8Eu3TdM14SawnVUmGE6A==",
++      "dev": true,
++      "license": "MIT"
++    },
+     "node_modules/string.prototype.includes": {
+       "version": "2.0.1",
+       "resolved": "https://registry.npmjs.org/string.prototype.includes/-/string.prototype.includes-2.0.1.tgz",
+@@ -6911,6 +7064,19 @@
+         "url": "https://github.com/sponsors/ljharb"
+       }
+     },
++    "node_modules/strip-ansi": {
++      "version": "6.0.1",
++      "resolved": "https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz",
++      "integrity": "sha512-Y38VPSHcqkFrCpFnQ9vuSXmquuv5oXOKpGeT6aGrr3o3Gc9AlVa6JBfUSOCnbxGGZF+/0ooI7KrPuUSztUdU5A==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "ansi-regex": "^5.0.1"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
+     "node_modules/strip-bom": {
+       "version": "3.0.0",
+       "resolved": "https://registry.npmjs.org/strip-bom/-/strip-bom-3.0.0.tgz",
+@@ -6934,23 +7100,6 @@
+         "url": "https://github.com/sponsors/sindresorhus"
+       }
+     },
+-    "node_modules/stripe": {
+-      "version": "22.0.0",
+-      "resolved": "https://registry.npmjs.org/stripe/-/stripe-22.0.0.tgz",
+-      "integrity": "sha512-q1UgXXpSfZCmkyzZEh3vFEWT7+ajuaFGqaP9Tsi2NMtwlkigIWNr+KBIUQqtNeNEsreDKgdn+BP5HRW9JDj22Q==",
+-      "license": "MIT",
+-      "engines": {
+-        "node": ">=18"
+-      },
+-      "peerDependencies": {
+-        "@types/node": ">=18"
+-      },
+-      "peerDependenciesMeta": {
+-        "@types/node": {
+-          "optional": true
+-        }
+-      }
+-    },
+     "node_modules/styled-jsx": {
+       "version": "5.1.6",
+       "resolved": "https://registry.npmjs.org/styled-jsx/-/styled-jsx-5.1.6.tgz",
+@@ -7335,7 +7484,7 @@
+       "version": "6.21.0",
+       "resolved": "https://registry.npmjs.org/undici-types/-/undici-types-6.21.0.tgz",
+       "integrity": "sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==",
+-      "devOptional": true,
++      "dev": true,
+       "license": "MIT"
+     },
+     "node_modules/unrs-resolver": {
+@@ -7537,6 +7686,13 @@
+         "url": "https://github.com/sponsors/ljharb"
+       }
+     },
++    "node_modules/which-module": {
++      "version": "2.0.1",
++      "resolved": "https://registry.npmjs.org/which-module/-/which-module-2.0.1.tgz",
++      "integrity": "sha512-iBdZ57RDvnOR9AGBhML2vFZf7h8vmBjhoaZqODJBFWHVtKkDmKuHai3cx5PgVMrX5YDNp27AofYbAwctSS+vhQ==",
++      "dev": true,
++      "license": "ISC"
++    },
+     "node_modules/which-typed-array": {
+       "version": "1.1.20",
+       "resolved": "https://registry.npmjs.org/which-typed-array/-/which-typed-array-1.1.20.tgz",
+@@ -7569,6 +7725,21 @@
+         "node": ">=0.10.0"
+       }
+     },
++    "node_modules/wrap-ansi": {
++      "version": "6.2.0",
++      "resolved": "https://registry.npmjs.org/wrap-ansi/-/wrap-ansi-6.2.0.tgz",
++      "integrity": "sha512-r6lPcBGxZXlIcymEu7InxDMhdW0KDxpLgoFLcguasxCaJ/SOIZwINatK9KY/tf+ZrlywOKU0UDj3ATXUBfxJXA==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "ansi-styles": "^4.0.0",
++        "string-width": "^4.1.0",
++        "strip-ansi": "^6.0.0"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
+     "node_modules/wrappy": {
+       "version": "1.0.2",
+       "resolved": "https://registry.npmjs.org/wrappy/-/wrappy-1.0.2.tgz",
+@@ -7598,6 +7769,13 @@
+         }
+       }
+     },
++    "node_modules/y18n": {
++      "version": "4.0.3",
++      "resolved": "https://registry.npmjs.org/y18n/-/y18n-4.0.3.tgz",
++      "integrity": "sha512-JKhqTOwSrqNA1NY5lSztJ1GrBiUodLMmIZuLiDaMRJ+itFd+ABVE8XBjOvIWL+rSqNDC74LCSFmlb/U4UZ4hJQ==",
++      "dev": true,
++      "license": "ISC"
++    },
+     "node_modules/yallist": {
+       "version": "3.1.1",
+       "resolved": "https://registry.npmjs.org/yallist/-/yallist-3.1.1.tgz",
+@@ -7605,6 +7783,99 @@
+       "dev": true,
+       "license": "ISC"
+     },
++    "node_modules/yargs": {
++      "version": "15.4.1",
++      "resolved": "https://registry.npmjs.org/yargs/-/yargs-15.4.1.tgz",
++      "integrity": "sha512-aePbxDmcYW++PaqBsJ+HYUFwCdv4LVvdnhBy78E57PIor8/OVvhMrADFFEDh8DHDFRv/O9i3lPhsENjO7QX0+A==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "cliui": "^6.0.0",
++        "decamelize": "^1.2.0",
++        "find-up": "^4.1.0",
++        "get-caller-file": "^2.0.1",
++        "require-directory": "^2.1.1",
++        "require-main-filename": "^2.0.0",
++        "set-blocking": "^2.0.0",
++        "string-width": "^4.2.0",
++        "which-module": "^2.0.0",
++        "y18n": "^4.0.0",
++        "yargs-parser": "^18.1.2"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
++    "node_modules/yargs-parser": {
++      "version": "18.1.3",
++      "resolved": "https://registry.npmjs.org/yargs-parser/-/yargs-parser-18.1.3.tgz",
++      "integrity": "sha512-o50j0JeToy/4K6OZcaQmW6lyXXKhq7csREXcDwk2omFPJEwUNOVtJKvmDr9EI1fAJZUyZcRF7kxGBWmRXudrCQ==",
++      "dev": true,
++      "license": "ISC",
++      "dependencies": {
++        "camelcase": "^5.0.0",
++        "decamelize": "^1.2.0"
++      },
++      "engines": {
++        "node": ">=6"
++      }
++    },
++    "node_modules/yargs/node_modules/find-up": {
++      "version": "4.1.0",
++      "resolved": "https://registry.npmjs.org/find-up/-/find-up-4.1.0.tgz",
++      "integrity": "sha512-PpOwAdQ/YlXQ2vj8a3h8IipDuYRi3wceVQQGYWxNINccq40Anw7BlsEXCMbt1Zt+OLA6Fq9suIpIWD0OsnISlw==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "locate-path": "^5.0.0",
++        "path-exists": "^4.0.0"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
++    "node_modules/yargs/node_modules/locate-path": {
++      "version": "5.0.0",
++      "resolved": "https://registry.npmjs.org/locate-path/-/locate-path-5.0.0.tgz",
++      "integrity": "sha512-t7hw9pI+WvuwNJXwk5zVHpyhIqzg2qTlklJOf0mVxGSbe3Fp2VieZcduNYjaLDoy6p9uGpQEGWG87WpMKlNq8g==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "p-locate": "^4.1.0"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
++    "node_modules/yargs/node_modules/p-limit": {
++      "version": "2.3.0",
++      "resolved": "https://registry.npmjs.org/p-limit/-/p-limit-2.3.0.tgz",
++      "integrity": "sha512-//88mFWSJx8lxCzwdAABTJL2MyWB12+eIY7MDL2SqLmAkeKU9qxRvWuSyTjm3FUmpBEMuFfckAIqEaVGUDxb6w==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "p-try": "^2.0.0"
++      },
++      "engines": {
++        "node": ">=6"
++      },
++      "funding": {
++        "url": "https://github.com/sponsors/sindresorhus"
++      }
++    },
++    "node_modules/yargs/node_modules/p-locate": {
++      "version": "4.1.0",
++      "resolved": "https://registry.npmjs.org/p-locate/-/p-locate-4.1.0.tgz",
++      "integrity": "sha512-R79ZZ/0wAxKGu3oYMlz8jy/kbhsNrS7SKZ7PxEHBgJ5+F2mtFW2fK2cOtBh1cHYkQsbzFV7I+EoRKe6Yt0oK7A==",
++      "dev": true,
++      "license": "MIT",
++      "dependencies": {
++        "p-limit": "^2.2.0"
++      },
++      "engines": {
++        "node": ">=8"
++      }
++    },
+     "node_modules/yauzl": {
+       "version": "2.10.0",
+       "resolved": "https://registry.npmjs.org/yauzl/-/yauzl-2.10.0.tgz",
+diff --git a/package.json b/package.json
+index ad31328..3b2da65 100644
+--- a/package.json
++++ b/package.json
+@@ -6,14 +6,14 @@
+     "dev": "next dev",
+     "build": "next build",
+     "start": "next start",
+-    "lint": "eslint"
++    "lint": "eslint",
++    "qr": "node scripts/generate-qr.mjs"
+   },
+   "dependencies": {
+     "next": "16.2.2",
+     "react": "19.2.4",
+     "react-dom": "19.2.4",
+-    "resend": "^6.12.2",
+-    "stripe": "^22.0.0"
++    "resend": "^6.12.2"
+   },
+   "devDependencies": {
+     "@axe-core/cli": "^4.11.1",
+@@ -23,6 +23,7 @@
+     "@types/react-dom": "^19",
+     "eslint": "^9",
+     "eslint-config-next": "16.2.2",
++    "qrcode": "^1.5.4",
+     "tailwindcss": "^4",
+     "typescript": "^5",
+     "wait-on": "^9.0.4"
+diff --git a/scripts/generate-qr.mjs b/scripts/generate-qr.mjs
+new file mode 100644
+index 0000000..5195b52
+--- /dev/null
++++ b/scripts/generate-qr.mjs
+@@ -0,0 +1,64 @@
++#!/usr/bin/env node
++/**
++ * Generates one QR code per pay spot in src/data/pay-spots.json.
++ *
++ *   NEXT_PUBLIC_APP_URL=https://yoursite.com npm run qr
++ *   npm run qr -- https://yoursite.com
++ *
++ * Output (qr-codes/): <slug>.png, <slug>.svg, and print-sheet.html with a
++ * labeled sign for every spot. Each QR encodes https://yoursite.com/pay/<slug>.
++ */
++import { mkdir, readFile, writeFile } from "node:fs/promises";
++import path from "node:path";
++import { fileURLToPath } from "node:url";
++import QRCode from "qrcode";
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
++const base = (process.argv[2] ?? process.env.NEXT_PUBLIC_APP_URL ?? "").replace(/\/$/, "");
++
++if (!/^https?:\/\//.test(base)) {
++  console.error(
++    "Pass your site URL: npm run qr -- https://yoursite.com (or set NEXT_PUBLIC_APP_URL)",
++  );
++  process.exit(1);
++}
++
++const spots = JSON.parse(
++  await readFile(path.join(root, "src/data/pay-spots.json"), "utf8"),
++);
++const outDir = path.join(root, "qr-codes");
++await mkdir(outDir, { recursive: true });
++
++const esc = (s) =>
++  s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
++
++const signs = [];
++for (const spot of spots) {
++  const url = `${base}/pay/${spot.slug}`;
++  const opts = { errorCorrectionLevel: "Q", margin: 4 };
++  await QRCode.toFile(path.join(outDir, `${spot.slug}.png`), url, { ...opts, width: 1000 });
++  const svg = await QRCode.toString(url, { ...opts, type: "svg" });
++  await writeFile(path.join(outDir, `${spot.slug}.svg`), svg);
++  signs.push(`
++    <section class="sign">
++      <h2>${esc(spot.name)}</h2>
++      <img src="${spot.slug}.png" alt="QR code to pay at ${esc(spot.name)}" />
++      <p class="big">Scan to pay</p>
++      <p class="small">Card or Venmo · ${esc(url)}</p>
++    </section>`);
++  console.log(`${spot.slug.padEnd(32)} ${url}`);
++}
++
++await writeFile(
++  path.join(outDir, "print-sheet.html"),
++  `<!doctype html><html lang="en"><meta charset="utf-8"><title>Perdurable Rotations QR signs</title>
++<style>
++  body{font-family:system-ui,sans-serif;margin:0}
++  .sign{page-break-after:always;text-align:center;padding:48px}
++  .sign h2{font-size:28px;margin:0 0 16px}
++  .sign img{width:420px;height:420px}
++  .big{font-size:36px;font-weight:700;margin:12px 0 4px}
++  .small{font-size:14px;color:#444;margin:0}
++</style>${signs.join("")}</html>`,
++);
++console.log(`\nWrote ${spots.length} codes + print-sheet.html to ${outDir}`);
+diff --git a/src/app/api/checkout/route.ts b/src/app/api/checkout/route.ts
+deleted file mode 100644
+index 3894fc0..0000000
+--- a/src/app/api/checkout/route.ts
++++ /dev/null
+@@ -1,41 +0,0 @@
+-import { NextResponse } from "next/server";
+-import Stripe from "stripe";
+-import { getAppUrl } from "@/lib/app-url";
+-
+-export async function POST() {
+-  const secret = process.env.STRIPE_SECRET_KEY;
+-  const priceId = process.env.STRIPE_PRICE_ID;
+-
+-  if (!secret || !priceId) {
+-    return NextResponse.json(
+-      {
+-        error:
+-          "Stripe is not configured. Set STRIPE_SECRET_KEY and STRIPE_PRICE_ID.",
+-      },
+-      { status: 503 },
+-    );
+-  }
+-
+-  const stripe = new Stripe(secret);
+-
+-  try {
+-    const session = await stripe.checkout.sessions.create({
+-      mode: "payment",
+-      line_items: [{ price: priceId, quantity: 1 }],
+-      success_url: `${getAppUrl()}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+-      cancel_url: `${getAppUrl()}/checkout/cancel`,
+-    });
+-
+-    if (!session.url) {
+-      return NextResponse.json(
+-        { error: "Stripe did not return a checkout URL." },
+-        { status: 500 },
+-      );
+-    }
+-
+-    return NextResponse.json({ url: session.url });
+-  } catch (e) {
+-    const message = e instanceof Error ? e.message : "Checkout failed.";
+-    return NextResponse.json({ error: message }, { status: 500 });
+-  }
+-}
+diff --git a/src/app/api/pay/helcim/confirm/route.ts b/src/app/api/pay/helcim/confirm/route.ts
+new file mode 100644
+index 0000000..2c56b9b
+--- /dev/null
++++ b/src/app/api/pay/helcim/confirm/route.ts
+@@ -0,0 +1,83 @@
++import { getPaySpot } from "@/data/pay-spots";
++import { verifyHelcimHash } from "@/lib/helcim";
++import { notifyCardPayment } from "@/lib/notify";
++import { openPaySession } from "@/lib/pay-session";
++import { signReceipt } from "@/lib/receipt";
++
++export const runtime = "nodejs";
++
++type HelcimSuccess = {
++  data?: Record<string, unknown>;
++  hash?: string;
++};
++
++export async function POST(request: Request) {
++  let body: { session?: unknown; eventMessage?: unknown };
++  try {
++    body = await request.json();
++  } catch {
++    return Response.json({ error: "Invalid request." }, { status: 400 });
++  }
++
++  const session =
++    typeof body.session === "string" ? openPaySession(body.session) : null;
++  if (!session) {
++    return Response.json(
++      { error: "This payment session expired. Please start again." },
++      { status: 400 },
++    );
++  }
++
++  let message: HelcimSuccess;
++  try {
++    message = JSON.parse(String(body.eventMessage)) as HelcimSuccess;
++  } catch {
++    return Response.json({ error: "Invalid payment response." }, { status: 400 });
++  }
++
++  const { data, hash } = message;
++  if (!data || typeof hash !== "string") {
++    return Response.json({ error: "Invalid payment response." }, { status: 400 });
++  }
++
++  // 1. The response really came from Helcim for THIS checkout.
++  if (!verifyHelcimHash(data, hash, session.s)) {
++    console.error("Helcim hash mismatch for transaction", data.transactionId);
++    return Response.json(
++      { error: "We could not verify this payment. Please contact us." },
++      { status: 400 },
++    );
++  }
++
++  // 2. It was approved, and for the amount we asked for.
++  const paidCents = Math.round(Number(data.amount) * 100);
++  if (data.status !== "APPROVED" || paidCents !== session.c) {
++    return Response.json(
++      { error: "The payment was not approved." },
++      { status: 400 },
++    );
++  }
++
++  const spot = getPaySpot(session.l);
++  const transactionId = String(data.transactionId ?? "");
++  if (!spot || !transactionId) {
++    return Response.json({ error: "Invalid payment response." }, { status: 400 });
++  }
++
++  const token = signReceipt({
++    v: 1,
++    m: "card",
++    c: session.c,
++    l: spot.slug,
++    t: Math.floor(Date.now() / 1000),
++    r: transactionId,
++  });
++
++  await notifyCardPayment({
++    cents: session.c,
++    spotName: spot.name,
++    transactionId,
++  });
++
++  return Response.json({ receiptUrl: `/receipt/${token}` });
++}
+diff --git a/src/app/api/pay/helcim/initialize/route.ts b/src/app/api/pay/helcim/initialize/route.ts
+new file mode 100644
+index 0000000..c4d2b49
+--- /dev/null
++++ b/src/app/api/pay/helcim/initialize/route.ts
+@@ -0,0 +1,52 @@
++import { getPaySpot } from "@/data/pay-spots";
++import { initializeHelcimCheckout } from "@/lib/helcim";
++import { checkAmountRange, parseAmountToCents } from "@/lib/money";
++import { sealPaySession } from "@/lib/pay-session";
++import { clientIp, isRateLimited } from "@/lib/rate-limit";
++
++export const runtime = "nodejs";
++
++const SESSION_MS = 55 * 60 * 1000; // Helcim tokens last 60 minutes.
++
++export async function POST(request: Request) {
++  if (isRateLimited(`helcim-init:${clientIp(request)}`, 20, 60 * 60 * 1000)) {
++    return Response.json(
++      { error: "Too many attempts. Please try again in a bit." },
++      { status: 429 },
++    );
++  }
++
++  let body: { slug?: unknown; amount?: unknown };
++  try {
++    body = await request.json();
++  } catch {
++    return Response.json({ error: "Invalid request." }, { status: 400 });
++  }
++
++  const spot = typeof body.slug === "string" ? getPaySpot(body.slug) : undefined;
++  if (!spot) return Response.json({ error: "Unknown location." }, { status: 400 });
++
++  const cents = parseAmountToCents(body.amount);
++  if (cents === null) {
++    return Response.json({ error: "Enter a valid amount." }, { status: 400 });
++  }
++  const rangeError = checkAmountRange(cents);
++  if (rangeError) return Response.json({ error: rangeError }, { status: 400 });
++
++  try {
++    const { checkoutToken, secretToken } = await initializeHelcimCheckout(cents);
++    const session = sealPaySession({
++      s: secretToken,
++      c: cents,
++      l: spot.slug,
++      e: Date.now() + SESSION_MS,
++    });
++    return Response.json({ checkoutToken, session });
++  } catch (e) {
++    console.error(e);
++    return Response.json(
++      { error: "Card payments are unavailable right now. Try Venmo instead." },
++      { status: 503 },
++    );
++  }
++}
+diff --git a/src/app/api/pay/venmo/route.ts b/src/app/api/pay/venmo/route.ts
+new file mode 100644
+index 0000000..0ecac16
+--- /dev/null
++++ b/src/app/api/pay/venmo/route.ts
+@@ -0,0 +1,59 @@
++import { randomInt } from "node:crypto";
++import { getPaySpot } from "@/data/pay-spots";
++import { checkAmountRange, parseAmountToCents } from "@/lib/money";
++import { signReceipt } from "@/lib/receipt";
++
++export const runtime = "nodejs";
++
++// No 0/O/1/I so a code is easy to read aloud and match in Venmo history.
++const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
++
++function makeCode(): string {
++  return Array.from(
++    { length: 6 },
++    () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)],
++  ).join("");
++}
++
++/**
++ * Venmo has no confirmation callback for a plain profile link, so this route
++ * only prepares the payment: it issues a code that goes into the Venmo note
++ * and a signed receipt the customer can show. The clerk (or you) match the
++ * code in the Venmo app/history.
++ */
++export async function POST(request: Request) {
++  let body: { slug?: unknown; amount?: unknown };
++  try {
++    body = await request.json();
++  } catch {
++    return Response.json({ error: "Invalid request." }, { status: 400 });
++  }
++
++  const spot = typeof body.slug === "string" ? getPaySpot(body.slug) : undefined;
++  if (!spot) return Response.json({ error: "Unknown location." }, { status: 400 });
++
++  const cents = parseAmountToCents(body.amount);
++  if (cents === null) {
++    return Response.json({ error: "Enter a valid amount." }, { status: 400 });
++  }
++  const rangeError = checkAmountRange(cents);
++  if (rangeError) return Response.json({ error: rangeError }, { status: 400 });
++
++  if (!process.env.VENMO_BUSINESS_USERNAME) {
++    return Response.json(
++      { error: "Venmo is unavailable right now. Try paying by card." },
++      { status: 503 },
++    );
++  }
++
++  const token = signReceipt({
++    v: 1,
++    m: "venmo",
++    c: cents,
++    l: spot.slug,
++    t: Math.floor(Date.now() / 1000),
++    r: makeCode(),
++  });
++
++  return Response.json({ receiptUrl: `/receipt/${token}` });
++}
+diff --git a/src/app/api/webhooks/stripe/route.ts b/src/app/api/webhooks/stripe/route.ts
+deleted file mode 100644
+index 2063de2..0000000
+--- a/src/app/api/webhooks/stripe/route.ts
++++ /dev/null
+@@ -1,48 +0,0 @@
+-import { NextResponse } from "next/server";
+-import Stripe from "stripe";
+-
+-export const runtime = "nodejs";
+-
+-export async function POST(request: Request) {
+-  const secret = process.env.STRIPE_SECRET_KEY;
+-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+-
+-  if (!secret || !webhookSecret) {
+-    return NextResponse.json(
+-      { error: "Stripe webhook is not configured." },
+-      { status: 503 },
+-    );
+-  }
+-
+-  const body = await request.text();
+-  const signature = request.headers.get("stripe-signature");
+-
+-  if (!signature) {
+-    return NextResponse.json({ error: "Missing stripe-signature." }, {
+-      status: 400,
+-    });
+-  }
+-
+-  const stripe = new Stripe(secret);
+-
+-  let event: Stripe.Event;
+-
+-  try {
+-    event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
+-  } catch (err) {
+-    const message = err instanceof Error ? err.message : "Invalid payload.";
+-    return NextResponse.json({ error: message }, { status: 400 });
+-  }
+-
+-  switch (event.type) {
+-    case "checkout.session.completed": {
+-      // const session = event.data.object as Stripe.Checkout.Session;
+-      // Fulfill order, email receipt, decrement inventory, etc.
+-      break;
+-    }
+-    default:
+-      break;
+-  }
+-
+-  return NextResponse.json({ received: true });
+-}
+diff --git a/src/app/catalog/page.tsx b/src/app/catalog/page.tsx
+index fed8b49..aa7e31b 100644
+--- a/src/app/catalog/page.tsx
++++ b/src/app/catalog/page.tsx
+@@ -1,10 +1,9 @@
+ import type { Metadata } from "next";
+-import { CheckoutButton } from "@/components/CheckoutButton";
+ import { DiscogsSearch } from "@/components/DiscogsSearch";
+ 
+ export const metadata: Metadata = {
+   title: "Catalog",
+-  description: "Browse upcoming listings, search Discogs, and try checkout.",
++  description: "Browse upcoming listings and search Discogs.",
+ };
+ 
+ const PLACEHOLDER_LISTINGS = [
+@@ -36,8 +35,7 @@ export default function CatalogPage() {
+       </h1>
+       <p className="mt-3 max-w-2xl text-[var(--color-foreground-muted)]">
+         Placeholder listings stand in until inventory is connected to a
+-        database. Use Discogs search to preview how we will enrich records, and
+-        Stripe for a sample purchase flow.
++        database. Use Discogs search to preview how we will enrich records.
+       </p>
+ 
+       <section
+@@ -72,37 +70,8 @@ export default function CatalogPage() {
+         </ul>
+       </section>
+ 
+-      <div className="mt-12 grid gap-10 lg:grid-cols-2 lg:items-start">
++      <div className="mt-12">
+         <DiscogsSearch />
+-        <section
+-          className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm"
+-          aria-labelledby="checkout-heading"
+-        >
+-          <h2
+-            id="checkout-heading"
+-            className="text-lg font-semibold text-[var(--color-foreground)]"
+-          >
+-            Sample checkout
+-          </h2>
+-          <p className="mt-1 text-sm text-[var(--color-foreground-muted)]">
+-            Requires{" "}
+-            <code className="rounded bg-[var(--color-surface-muted)] px-1 py-0.5 text-xs">
+-              STRIPE_SECRET_KEY
+-            </code>
+-            ,{" "}
+-            <code className="rounded bg-[var(--color-surface-muted)] px-1 py-0.5 text-xs">
+-              STRIPE_PRICE_ID
+-            </code>
+-            , and{" "}
+-            <code className="rounded bg-[var(--color-surface-muted)] px-1 py-0.5 text-xs">
+-              NEXT_PUBLIC_APP_URL
+-            </code>{" "}
+-            in your environment.
+-          </p>
+-          <div className="mt-4">
+-            <CheckoutButton />
+-          </div>
+-        </section>
+       </div>
+     </div>
+   );
+diff --git a/src/app/checkout/cancel/page.tsx b/src/app/checkout/cancel/page.tsx
+deleted file mode 100644
+index 5eb60d4..0000000
+--- a/src/app/checkout/cancel/page.tsx
++++ /dev/null
+@@ -1,28 +0,0 @@
+-import type { Metadata } from "next";
+-import Link from "next/link";
+-
+-export const metadata: Metadata = {
+-  title: "Checkout canceled",
+-  robots: { index: false, follow: false },
+-};
+-
+-export default function CheckoutCancelPage() {
+-  return (
+-    <div className="mx-auto max-w-lg px-4 py-16 sm:px-6">
+-      <h1 className="font-[family-name:var(--font-display)] text-3xl text-[var(--color-foreground)]">
+-        Canceled
+-      </h1>
+-      <p className="mt-4 text-[var(--color-foreground-muted)]">
+-        Checkout was canceled. No charge was made.
+-      </p>
+-      <p className="mt-8">
+-        <Link
+-          href="/catalog"
+-          className="font-medium text-[var(--color-accent)] underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]"
+-        >
+-          Return to catalog
+-        </Link>
+-      </p>
+-    </div>
+-  );
+-}
+diff --git a/src/app/checkout/success/page.tsx b/src/app/checkout/success/page.tsx
+deleted file mode 100644
+index a592c25..0000000
+--- a/src/app/checkout/success/page.tsx
++++ /dev/null
+@@ -1,41 +0,0 @@
+-import type { Metadata } from "next";
+-import Link from "next/link";
+-
+-export const metadata: Metadata = {
+-  title: "Checkout success",
+-  robots: { index: false, follow: false },
+-};
+-
+-type Props = { searchParams: Promise<{ session_id?: string }> };
+-
+-export default async function CheckoutSuccessPage({ searchParams }: Props) {
+-  const { session_id: sessionId } = await searchParams;
+-
+-  return (
+-    <div className="mx-auto max-w-lg px-4 py-16 sm:px-6">
+-      <h1 className="font-[family-name:var(--font-display)] text-3xl text-[var(--color-foreground)]">
+-        Thank you
+-      </h1>
+-      <p className="mt-4 text-[var(--color-foreground-muted)]">
+-        Your payment was received. This is a sample flow — fulfillment hooks
+-        live in the Stripe webhook handler.
+-      </p>
+-      {sessionId ? (
+-        <p className="mt-2 text-sm text-[var(--color-foreground-muted)]">
+-          Session ID:{" "}
+-          <span className="font-mono text-[var(--color-foreground)]">
+-            {sessionId}
+-          </span>
+-        </p>
+-      ) : null}
+-      <p className="mt-8">
+-        <Link
+-          href="/catalog"
+-          className="font-medium text-[var(--color-accent)] underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]"
+-        >
+-          Back to catalog
+-        </Link>
+-      </p>
+-    </div>
+-  );
+-}
+diff --git a/src/app/pay/[location]/page.tsx b/src/app/pay/[location]/page.tsx
+new file mode 100644
+index 0000000..2e9eeb5
+--- /dev/null
++++ b/src/app/pay/[location]/page.tsx
+@@ -0,0 +1,45 @@
++import type { Metadata } from "next";
++import { redirect } from "next/navigation";
++import { PayForm } from "@/components/PayForm";
++import { PAY_SPOTS, getPaySpot } from "@/data/pay-spots";
++
++type Props = { params: Promise<{ location: string }> };
++
++export const metadata: Metadata = {
++  title: "Pay",
++  robots: { index: false, follow: false },
++};
++
++export function generateStaticParams() {
++  return PAY_SPOTS.map((s) => ({ location: s.slug }));
++}
++
++export default async function PayPage({ params }: Props) {
++  const { location } = await params;
++  const spot = getPaySpot(location);
++  if (!spot) redirect("/pay");
++
++  return (
++    <div className="mx-auto max-w-lg px-4 py-12 sm:px-6">
++      <p className="text-sm font-medium uppercase tracking-wide text-[var(--color-foreground-muted)]">
++        Paying at
++      </p>
++      <h1 className="mt-1 font-[family-name:var(--font-display)] text-3xl text-[var(--color-foreground)]">
++        {spot.name}
++      </h1>
++      {!spot.staffed ? (
++        <p className="mt-3 text-[var(--color-foreground-muted)]">
++          This crate runs on the honor system. Add up your picks, pay below,
++          and keep your receipt.
++        </p>
++      ) : null}
++      <div className="mt-8">
++        <PayForm slug={spot.slug} />
++      </div>
++      <p className="mt-8 text-sm text-[var(--color-foreground-muted)]">
++        Card payments are handled securely by Helcim. We never see your card
++        number.
++      </p>
++    </div>
++  );
++}
+diff --git a/src/app/pay/page.tsx b/src/app/pay/page.tsx
+new file mode 100644
+index 0000000..bb3fd29
+--- /dev/null
++++ b/src/app/pay/page.tsx
+@@ -0,0 +1,33 @@
++import type { Metadata } from "next";
++import Link from "next/link";
++import { PAY_SPOTS } from "@/data/pay-spots";
++
++export const metadata: Metadata = {
++  title: "Pay",
++  robots: { index: false, follow: false },
++};
++
++export default function PayIndexPage() {
++  return (
++    <div className="mx-auto max-w-lg px-4 py-12 sm:px-6">
++      <h1 className="font-[family-name:var(--font-display)] text-3xl text-[var(--color-foreground)]">
++        Where are you paying?
++      </h1>
++      <p className="mt-3 text-[var(--color-foreground-muted)]">
++        Pick the spot you&apos;re at so we can match your payment to it.
++      </p>
++      <ul className="mt-8 grid gap-3">
++        {PAY_SPOTS.map((spot) => (
++          <li key={spot.slug}>
++            <Link
++              href={`/pay/${spot.slug}`}
++              className="block rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 font-medium text-[var(--color-foreground)] hover:bg-[var(--color-surface-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]"
++            >
++              {spot.name}
++            </Link>
++          </li>
++        ))}
++      </ul>
++    </div>
++  );
++}
+diff --git a/src/app/receipt/[token]/page.tsx b/src/app/receipt/[token]/page.tsx
+new file mode 100644
+index 0000000..14404a3
+--- /dev/null
++++ b/src/app/receipt/[token]/page.tsx
+@@ -0,0 +1,152 @@
++import type { Metadata } from "next";
++import Link from "next/link";
++import { LiveClock } from "@/components/LiveClock";
++import { getPaySpot } from "@/data/pay-spots";
++import { formatCents } from "@/lib/money";
++import { verifyReceipt } from "@/lib/receipt";
++import { venmoLink, venmoNote } from "@/lib/venmo";
++
++type Props = { params: Promise<{ token: string }> };
++
++export const metadata: Metadata = {
++  title: "Receipt",
++  robots: { index: false, follow: false },
++};
++
++function formatWhen(unixSeconds: number): string {
++  return new Intl.DateTimeFormat("en-US", {
++    timeZone: "America/Detroit",
++    dateStyle: "medium",
++    timeStyle: "short",
++  }).format(new Date(unixSeconds * 1000));
++}
++
++export default async function ReceiptPage({ params }: Props) {
++  const { token } = await params;
++  const receipt = verifyReceipt(token);
++
++  if (!receipt) {
++    return (
++      <div className="mx-auto max-w-lg px-4 py-16 sm:px-6">
++        <h1 className="font-[family-name:var(--font-display)] text-3xl text-[var(--color-foreground)]">
++          Receipt not valid
++        </h1>
++        <p className="mt-4 text-[var(--color-foreground-muted)]">
++          This receipt link is damaged or wasn&apos;t issued by us.
++        </p>
++        <p className="mt-8">
++          <Link
++            href="/pay"
++            className="font-medium text-[var(--color-accent)] underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]"
++          >
++            Make a payment
++          </Link>
++        </p>
++      </div>
++    );
++  }
++
++  const spot = getPaySpot(receipt.l);
++  const isCard = receipt.m === "card";
++  const link = isCard ? null : venmoLink(receipt);
++
++  return (
++    <div className="mx-auto max-w-lg px-4 py-10 sm:px-6">
++      <div className="rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm">
++        <p className="text-sm font-semibold uppercase tracking-wide text-[var(--color-foreground-muted)]">
++          Perdurable Rotations · Receipt
++        </p>
++
++        {isCard ? (
++          <p
++            className="mt-4 inline-block rounded-full bg-[var(--color-accent)] px-3 py-1 text-sm font-semibold text-[var(--color-accent-contrast)]"
++            role="status"
++          >
++            ✓ Paid by card
++          </p>
++        ) : (
++          <p
++            className="mt-4 inline-block rounded-full border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-3 py-1 text-sm font-semibold text-[var(--color-foreground)]"
++            role="status"
++          >
++            Venmo · staff will confirm
++          </p>
++        )}
++
++        <h1 className="mt-4 text-5xl font-semibold tabular-nums text-[var(--color-foreground)]">
++          {formatCents(receipt.c)}
++        </h1>
++
++        <dl className="mt-6 grid gap-3 text-sm">
++          <div className="flex justify-between gap-4">
++            <dt className="text-[var(--color-foreground-muted)]">Location</dt>
++            <dd className="text-right font-medium text-[var(--color-foreground)]">
++              {spot?.name ?? receipt.l}
++            </dd>
++          </div>
++          <div className="flex justify-between gap-4">
++            <dt className="text-[var(--color-foreground-muted)]">Date</dt>
++            <dd className="text-right font-medium text-[var(--color-foreground)]">
++              {formatWhen(receipt.t)}
++            </dd>
++          </div>
++          <div className="flex justify-between gap-4">
++            <dt className="text-[var(--color-foreground-muted)]">
++              {isCard ? "Transaction" : "Venmo code"}
++            </dt>
++            <dd className="text-right font-mono font-medium text-[var(--color-foreground)]">
++              {receipt.r}
++            </dd>
++          </div>
++          <div className="flex justify-between gap-4 border-t border-[var(--color-border)] pt-3">
++            <dt className="text-[var(--color-foreground-muted)]">Time now</dt>
++            <dd className="text-right text-[var(--color-foreground)]">
++              <LiveClock />
++            </dd>
++          </div>
++        </dl>
++      </div>
++
++      {isCard ? (
++        <p className="mt-6 text-sm text-[var(--color-foreground-muted)]">
++          Show this screen to the clerk
++          {spot && !spot.staffed ? " (or just keep it for your records)" : ""}.
++          Save the link if you want to come back to it.
++        </p>
++      ) : (
++        <section
++          className="mt-6 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-muted)] p-5"
++          aria-labelledby="venmo-steps"
++        >
++          <h2
++            id="venmo-steps"
++            className="text-base font-semibold text-[var(--color-foreground)]"
++          >
++            Finish paying in Venmo
++          </h2>
++          <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-[var(--color-foreground)]">
++            <li>
++              Tap <strong>Open Venmo</strong> and send the payment. Keep the
++              note exactly as filled in.
++            </li>
++            <li>Come back to this page and show it to the clerk.</li>
++          </ol>
++          {link ? (
++            <a
++              href={link}
++              className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-[var(--color-accent)] px-4 py-3 text-base font-semibold text-[var(--color-accent-contrast)] hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]"
++            >
++              Open Venmo
++            </a>
++          ) : null}
++          <p className="mt-4 text-xs text-[var(--color-foreground-muted)]">
++            If the note isn&apos;t pre-filled, type it in:{" "}
++            <span className="font-mono text-[var(--color-foreground)]">
++              {venmoNote(receipt)}
++            </span>
++          </p>
++        </section>
++      )}
++    </div>
++  );
++}
+diff --git a/src/components/CheckoutButton.tsx b/src/components/CheckoutButton.tsx
+deleted file mode 100644
+index c92e652..0000000
+--- a/src/components/CheckoutButton.tsx
++++ /dev/null
+@@ -1,48 +0,0 @@
+-"use client";
+-
+-import { useState } from "react";
+-
+-export function CheckoutButton() {
+-  const [pending, setPending] = useState(false);
+-  const [message, setMessage] = useState<string | null>(null);
+-
+-  async function handleCheckout() {
+-    setPending(true);
+-    setMessage(null);
+-    try {
+-      const res = await fetch("/api/checkout", { method: "POST" });
+-      const data = (await res.json()) as { url?: string; error?: string };
+-      if (!res.ok) {
+-        setMessage(data.error ?? "Checkout could not be started.");
+-        return;
+-      }
+-      if (data.url) {
+-        window.location.href = data.url;
+-        return;
+-      }
+-      setMessage("No checkout URL returned.");
+-    } catch {
+-      setMessage("Something went wrong. Try again later.");
+-    } finally {
+-      setPending(false);
+-    }
+-  }
+-
+-  return (
+-    <div className="flex flex-col gap-2">
+-      <button
+-        type="button"
+-        onClick={handleCheckout}
+-        disabled={pending}
+-        className="inline-flex min-h-11 max-w-xs items-center justify-center rounded-md bg-[var(--color-accent)] px-5 py-2 text-sm font-semibold text-[var(--color-accent-contrast)] shadow-sm transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)] disabled:cursor-not-allowed disabled:opacity-50"
+-      >
+-        {pending ? "Redirecting…" : "Buy with Stripe (sample)"}
+-      </button>
+-      {message ? (
+-        <p className="text-sm text-[var(--color-foreground-muted)]" role="status">
+-          {message}
+-        </p>
+-      ) : null}
+-    </div>
+-  );
+-}
+diff --git a/src/components/LiveClock.tsx b/src/components/LiveClock.tsx
+new file mode 100644
+index 0000000..3f942f6
+--- /dev/null
++++ b/src/components/LiveClock.tsx
+@@ -0,0 +1,29 @@
++"use client";
++
++import { useEffect, useState } from "react";
++
++/** A ticking clock: a screenshot of the receipt can't fake it. */
++export function LiveClock() {
++  const [now, setNow] = useState<string | null>(null);
++
++  useEffect(() => {
++    const tick = () =>
++      setNow(
++        new Date().toLocaleTimeString("en-US", {
++          timeZone: "America/Detroit",
++          hour: "numeric",
++          minute: "2-digit",
++          second: "2-digit",
++        }),
++      );
++    tick();
++    const id = setInterval(tick, 1000);
++    return () => clearInterval(id);
++  }, []);
++
++  return (
++    <span className="font-mono tabular-nums" aria-hidden="true">
++      {now ?? "—"}
++    </span>
++  );
++}
+diff --git a/src/components/PayForm.tsx b/src/components/PayForm.tsx
+new file mode 100644
+index 0000000..a9cd5bd
+--- /dev/null
++++ b/src/components/PayForm.tsx
+@@ -0,0 +1,217 @@
++"use client";
++
++import { useEffect, useId, useRef, useState } from "react";
++import { useRouter } from "next/navigation";
++import { MAX_CENTS, MIN_CENTS, formatCents } from "@/lib/money";
++
++declare global {
++  interface Window {
++    appendHelcimPayIframe?: (checkoutToken: string, allowExit?: boolean) => void;
++    removeHelcimPayIframe?: () => void;
++  }
++}
++
++const HELCIM_SCRIPT = "https://secure.helcim.app/helcim-pay/services/start.js";
++
++function loadHelcimScript(): Promise<void> {
++  if (window.appendHelcimPayIframe) return Promise.resolve();
++  return new Promise((resolve, reject) => {
++    const existing = document.querySelector<HTMLScriptElement>(
++      `script[src="${HELCIM_SCRIPT}"]`,
++    );
++    const script = existing ?? document.createElement("script");
++    script.addEventListener("load", () => resolve());
++    script.addEventListener("error", () =>
++      reject(new Error("Could not load the card form.")),
++    );
++    if (!existing) {
++      script.src = HELCIM_SCRIPT;
++      document.head.appendChild(script);
++    }
++  });
++}
++
++const button =
++  "inline-flex min-h-12 w-full items-center justify-center rounded-lg px-4 py-3 text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)] disabled:cursor-not-allowed disabled:opacity-60";
++
++export function PayForm({ slug }: { slug: string }) {
++  const router = useRouter();
++  const amountId = useId();
++  const errorId = useId();
++  const helpId = useId();
++  const [amount, setAmount] = useState("");
++  const [busy, setBusy] = useState<null | "card" | "venmo">(null);
++  const [error, setError] = useState<string | null>(null);
++  const cleanup = useRef<(() => void) | null>(null);
++
++  useEffect(() => () => cleanup.current?.(), []);
++
++  function validate(): boolean {
++    if (!/^\$?\d{1,6}(\.\d{1,2})?$/.test(amount.trim())) {
++      setError("Enter an amount like 12 or 12.50.");
++      return false;
++    }
++    const cents = Math.round(Number(amount.trim().replace("$", "")) * 100);
++    if (cents < MIN_CENTS || cents > MAX_CENTS) {
++      setError(
++        `Amounts must be between ${formatCents(MIN_CENTS)} and ${formatCents(MAX_CENTS)}.`,
++      );
++      return false;
++    }
++    return true;
++  }
++
++  async function post<T>(url: string, body: unknown): Promise<T> {
++    const res = await fetch(url, {
++      method: "POST",
++      headers: { "Content-Type": "application/json" },
++      body: JSON.stringify(body),
++    });
++    const json = (await res.json()) as T & { error?: string };
++    if (!res.ok) throw new Error(json.error ?? "Something went wrong.");
++    return json;
++  }
++
++  async function payWithVenmo() {
++    setError(null);
++    if (!validate()) return;
++    setBusy("venmo");
++    try {
++      const { receiptUrl } = await post<{ receiptUrl: string }>("/api/pay/venmo", {
++        slug,
++        amount: amount.trim(),
++      });
++      router.push(receiptUrl);
++    } catch (e) {
++      setError(e instanceof Error ? e.message : "Something went wrong.");
++      setBusy(null);
++    }
++  }
++
++  async function payWithCard() {
++    setError(null);
++    if (!validate()) return;
++    setBusy("card");
++    try {
++      const { checkoutToken, session } = await post<{
++        checkoutToken: string;
++        session: string;
++      }>("/api/pay/helcim/initialize", { slug, amount: amount.trim() });
++
++      await loadHelcimScript();
++
++      const eventKey = `helcim-pay-js-${checkoutToken}`;
++      const onMessage = async (event: MessageEvent) => {
++        if (event.data?.eventName !== eventKey) return;
++        const status = event.data.eventStatus as string;
++
++        if (status === "SUCCESS") {
++          cleanup.current?.();
++          setBusy("card");
++          try {
++            // The server verifies Helcim's signature before issuing a receipt.
++            const { receiptUrl } = await post<{ receiptUrl: string }>(
++              "/api/pay/helcim/confirm",
++              { session, eventMessage: event.data.eventMessage },
++            );
++            window.removeHelcimPayIframe?.();
++            router.push(receiptUrl);
++          } catch (e) {
++            window.removeHelcimPayIframe?.();
++            setError(e instanceof Error ? e.message : "Could not confirm payment.");
++            setBusy(null);
++          }
++        } else if (status === "ABORTED") {
++          cleanup.current?.();
++          setError("The card was declined. Please try another card or Venmo.");
++          setBusy(null);
++        } else if (status === "HIDE") {
++          cleanup.current?.();
++          setBusy(null);
++        }
++      };
++
++      window.addEventListener("message", onMessage);
++      cleanup.current = () => {
++        window.removeEventListener("message", onMessage);
++        cleanup.current = null;
++      };
++      window.appendHelcimPayIframe?.(checkoutToken);
++    } catch (e) {
++      setError(e instanceof Error ? e.message : "Something went wrong.");
++      setBusy(null);
++    }
++  }
++
++  return (
++    <form
++      onSubmit={(e) => e.preventDefault()}
++      className="grid gap-5"
++      noValidate
++    >
++      <div className="grid gap-2">
++        <label
++          htmlFor={amountId}
++          className="text-sm font-semibold text-[var(--color-foreground)]"
++        >
++          Amount (USD)
++        </label>
++        <div className="relative">
++          <span
++            aria-hidden="true"
++            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-[var(--color-foreground-muted)]"
++          >
++            $
++          </span>
++          <input
++            id={amountId}
++            name="amount"
++            type="text"
++            inputMode="decimal"
++            autoComplete="off"
++            placeholder="0.00"
++            value={amount}
++            onChange={(e) => setAmount(e.target.value)}
++            disabled={busy !== null}
++            aria-describedby={error ? `${helpId} ${errorId}` : helpId}
++            aria-invalid={error ? true : undefined}
++            className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] py-3 pl-8 pr-3 text-2xl font-semibold text-[var(--color-foreground)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)] disabled:opacity-60"
++          />
++        </div>
++        <p id={helpId} className="text-sm text-[var(--color-foreground-muted)]">
++          Enter your total. {formatCents(MIN_CENTS)}–
++          {formatCents(MAX_CENTS)}.
++        </p>
++      </div>
++
++      {error ? (
++        <div
++          id={errorId}
++          role="alert"
++          className="rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-muted)] px-4 py-3 text-sm text-[var(--color-foreground)]"
++        >
++          {error}
++        </div>
++      ) : null}
++
++      <div className="grid gap-3 sm:grid-cols-2">
++        <button
++          type="button"
++          onClick={payWithCard}
++          disabled={busy !== null}
++          className={`${button} bg-[var(--color-accent)] text-[var(--color-accent-contrast)] hover:brightness-110`}
++        >
++          {busy === "card" ? "Working…" : "Pay by card"}
++        </button>
++        <button
++          type="button"
++          onClick={payWithVenmo}
++          disabled={busy !== null}
++          className={`${button} border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-foreground)] hover:bg-[var(--color-surface-muted)]`}
++        >
++          {busy === "venmo" ? "Working…" : "Pay with Venmo"}
++        </button>
++      </div>
++    </form>
++  );
++}
+diff --git a/src/data/pay-spots.json b/src/data/pay-spots.json
+new file mode 100644
+index 0000000..c644bc6
+--- /dev/null
++++ b/src/data/pay-spots.json
+@@ -0,0 +1,11 @@
++[
++  { "slug": "agricole", "name": "Agricole Farm Stop", "shortName": "Agricole", "staffed": true },
++  { "slug": "york", "name": "York", "shortName": "York", "staffed": true },
++  { "slug": "42-north", "name": "42 North Social House", "shortName": "42 North", "staffed": true },
++  { "slug": "homes", "name": "Homes Campus", "shortName": "Homes", "staffed": true },
++  { "slug": "webers", "name": "Weber's Record & CD Show", "shortName": "Webers", "staffed": true },
++  { "slug": "crate-withingtons", "name": "Vinyl Outreach Crate at Withington's", "shortName": "Withington's crate", "staffed": false },
++  { "slug": "crate-chelsea-farmers-supply", "name": "Vinyl Outreach Crate at Chelsea Farmers Supply", "shortName": "Chelsea Farmers Supply crate", "staffed": false },
++  { "slug": "crate-roosroast", "name": "Vinyl Outreach Crate at RoosRoast Downtown", "shortName": "RoosRoast crate", "staffed": false },
++  { "slug": "crate-espy", "name": "Vinyl Outreach Crate at Espy Cafe", "shortName": "Espy crate", "staffed": false }
++]
+diff --git a/src/data/pay-spots.ts b/src/data/pay-spots.ts
+new file mode 100644
+index 0000000..25c209b
+--- /dev/null
++++ b/src/data/pay-spots.ts
+@@ -0,0 +1,23 @@
++import spots from "./pay-spots.json";
++
++/**
++ * A place where customers can scan a QR code to pay.
++ *
++ * Slugs are permanent: they are printed into QR codes, so never rename one.
++ * (Event dates in record-locations.ts change; these do not.)
++ * The same JSON file feeds scripts/generate-qr.mjs.
++ */
++export type PaySpot = {
++  slug: string;
++  name: string;
++  /** Short label used in Venmo notes and emails. */
++  shortName: string;
++  /** false = unattended crate (honor system). */
++  staffed: boolean;
++};
++
++export const PAY_SPOTS: PaySpot[] = spots;
++
++export function getPaySpot(slug: string): PaySpot | undefined {
++  return PAY_SPOTS.find((s) => s.slug === slug);
++}
+diff --git a/src/lib/helcim.ts b/src/lib/helcim.ts
+new file mode 100644
+index 0000000..fe740b1
+--- /dev/null
++++ b/src/lib/helcim.ts
+@@ -0,0 +1,71 @@
++import { createHash, timingSafeEqual } from "node:crypto";
++
++const INITIALIZE_URL = "https://api.helcim.com/v2/helcim-pay/initialize";
++
++export type HelcimCheckout = { checkoutToken: string; secretToken: string };
++
++/** Starts a HelcimPay.js checkout session. Must run on the server. */
++export async function initializeHelcimCheckout(
++  cents: number,
++): Promise<HelcimCheckout> {
++  const apiToken = process.env.HELCIM_API_TOKEN;
++  if (!apiToken) throw new Error("HELCIM_API_TOKEN is not set.");
++
++  const res = await fetch(INITIALIZE_URL, {
++    method: "POST",
++    headers: {
++      accept: "application/json",
++      "content-type": "application/json",
++      "api-token": apiToken,
++    },
++    body: JSON.stringify({
++      paymentType: "purchase",
++      amount: Number((cents / 100).toFixed(2)),
++      currency: "USD",
++      language: "en",
++    }),
++  });
++
++  if (!res.ok) {
++    console.error("Helcim initialize failed:", res.status, await res.text());
++    throw new Error("Could not start card checkout.");
++  }
++  const json = (await res.json()) as Partial<HelcimCheckout>;
++  if (!json.checkoutToken || !json.secretToken) {
++    throw new Error("Helcim returned an unexpected response.");
++  }
++  return { checkoutToken: json.checkoutToken, secretToken: json.secretToken };
++}
++
++/** JSON with sorted keys, no whitespace, non-ASCII escaped as \uXXXX. */
++function canonicalJson(value: unknown): string {
++  const sorted = (v: unknown): unknown => {
++    if (Array.isArray(v)) return v.map(sorted);
++    if (v && typeof v === "object") {
++      return Object.fromEntries(
++        Object.keys(v as object)
++          .sort()
++          .map((k) => [k, sorted((v as Record<string, unknown>)[k])]),
++      );
++    }
++    return v;
++  };
++  return JSON.stringify(sorted(value)).replace(
++    /[\u0080-￿]/g,
++    (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`,
++  );
++}
++
++/** Checks the response hash: sha256(canonical(data) + secretToken). */
++export function verifyHelcimHash(
++  data: unknown,
++  receivedHash: string,
++  secretToken: string,
++): boolean {
++  const expected = createHash("sha256")
++    .update(canonicalJson(data) + secretToken)
++    .digest("hex");
++  const a = Buffer.from(expected);
++  const b = Buffer.from(receivedHash.toLowerCase());
++  return a.length === b.length && timingSafeEqual(a, b);
++}
+diff --git a/src/lib/money.ts b/src/lib/money.ts
+new file mode 100644
+index 0000000..abcb7e4
+--- /dev/null
++++ b/src/lib/money.ts
+@@ -0,0 +1,25 @@
++/** Smallest and largest payment accepted through the pay page. */
++export const MIN_CENTS = 100; // $1.00
++export const MAX_CENTS = 50_000; // $500.00
++
++/** Parses "12", "12.5", "$12.50" into integer cents. Returns null if invalid. */
++export function parseAmountToCents(input: unknown): number | null {
++  if (typeof input !== "string" && typeof input !== "number") return null;
++  const text = String(input).trim().replace(/^\$/, "").replace(/,/g, "");
++  if (!/^\d{1,6}(\.\d{1,2})?$/.test(text)) return null;
++  const [dollars, cents = ""] = text.split(".");
++  return Number(dollars) * 100 + Number(cents.padEnd(2, "0"));
++}
++
++export function checkAmountRange(cents: number): string | null {
++  if (cents < MIN_CENTS) return `The minimum payment is ${formatCents(MIN_CENTS)}.`;
++  if (cents > MAX_CENTS) return `The maximum payment is ${formatCents(MAX_CENTS)}.`;
++  return null;
++}
++
++export function formatCents(cents: number): string {
++  return new Intl.NumberFormat("en-US", {
++    style: "currency",
++    currency: "USD",
++  }).format(cents / 100);
++}
+diff --git a/src/lib/notify.ts b/src/lib/notify.ts
+new file mode 100644
+index 0000000..cfd3ce2
+--- /dev/null
++++ b/src/lib/notify.ts
+@@ -0,0 +1,35 @@
++import { Resend } from "resend";
++import { formatCents } from "@/lib/money";
++
++/**
++ * Emails the owner when a card payment is confirmed. Never throws: a failed
++ * email must not make a paid customer see an error.
++ */
++export async function notifyCardPayment(info: {
++  cents: number;
++  spotName: string;
++  transactionId: string;
++}) {
++  const apiKey = process.env.RESEND_API_KEY;
++  const from = process.env.CONTACT_FROM_EMAIL;
++  const to = process.env.PAYMENT_NOTIFY_TO_EMAIL ?? process.env.CONTACT_TO_EMAIL;
++  if (!apiKey || !from || !to) {
++    console.warn("Payment email skipped: Resend env vars are not set.");
++    return;
++  }
++  try {
++    await new Resend(apiKey).emails.send({
++      from,
++      to,
++      subject: `Card payment ${formatCents(info.cents)} at ${info.spotName}`,
++      text: [
++        `Amount: ${formatCents(info.cents)}`,
++        `Location: ${info.spotName}`,
++        `Helcim transaction ID: ${info.transactionId}`,
++        `Time: ${new Date().toLocaleString("en-US", { timeZone: "America/Detroit" })}`,
++      ].join("\n"),
++    });
++  } catch (e) {
++    console.error("Payment email failed:", e instanceof Error ? e.message : e);
++  }
++}
+diff --git a/src/lib/pay-session.ts b/src/lib/pay-session.ts
+new file mode 100644
+index 0000000..e812386
+--- /dev/null
++++ b/src/lib/pay-session.ts
+@@ -0,0 +1,64 @@
++import {
++  createCipheriv,
++  createDecipheriv,
++  createHash,
++  randomBytes,
++} from "node:crypto";
++import { getReceiptSecret } from "@/lib/secret";
++
++/**
++ * Helcim hands us a one-time `secretToken` when a checkout starts, and we need
++ * it again to verify the payment. With no database, we encrypt it (plus the
++ * expected amount and location) into an opaque blob the browser carries back.
++ * The browser cannot read or change it (AES-256-GCM).
++ */
++export type PaySession = {
++  /** Helcim secretToken. */
++  s: string;
++  /** Expected amount in cents. */
++  c: number;
++  /** Pay-spot slug. */
++  l: string;
++  /** Expiry, ms since epoch. */
++  e: number;
++};
++
++function key(): Buffer {
++  return createHash("sha256").update(`pay-session:${getReceiptSecret()}`).digest();
++}
++
++export function sealPaySession(session: PaySession): string {
++  const iv = randomBytes(12);
++  const cipher = createCipheriv("aes-256-gcm", key(), iv);
++  const data = Buffer.concat([
++    cipher.update(JSON.stringify(session), "utf8"),
++    cipher.final(),
++  ]);
++  return Buffer.concat([iv, cipher.getAuthTag(), data]).toString("base64url");
++}
++
++export function openPaySession(token: string): PaySession | null {
++  try {
++    const raw = Buffer.from(token, "base64url");
++    if (raw.length < 29) return null;
++    const decipher = createDecipheriv("aes-256-gcm", key(), raw.subarray(0, 12));
++    decipher.setAuthTag(raw.subarray(12, 28));
++    const json = Buffer.concat([
++      decipher.update(raw.subarray(28)),
++      decipher.final(),
++    ]).toString("utf8");
++    const s = JSON.parse(json) as PaySession;
++    if (
++      typeof s.s === "string" &&
++      Number.isInteger(s.c) &&
++      typeof s.l === "string" &&
++      typeof s.e === "number" &&
++      s.e > Date.now()
++    ) {
++      return s;
++    }
++  } catch {
++    // tampered, wrong key, or malformed
++  }
++  return null;
++}
+diff --git a/src/lib/rate-limit.ts b/src/lib/rate-limit.ts
+new file mode 100644
+index 0000000..daa425c
+--- /dev/null
++++ b/src/lib/rate-limit.ts
+@@ -0,0 +1,28 @@
++/**
++ * Small in-memory limiter, same approach as the contact form. It resets when
++ * the server restarts and is per-instance on serverless hosts, so treat it as
++ * a speed bump rather than a hard guarantee.
++ */
++const hits = new Map<string, number[]>();
++
++export function isRateLimited(
++  key: string,
++  max: number,
++  windowMs: number,
++): boolean {
++  const now = Date.now();
++  const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
++  if (recent.length >= max) {
++    hits.set(key, recent);
++    return true;
++  }
++  recent.push(now);
++  hits.set(key, recent);
++  return false;
++}
++
++export function clientIp(request: Request): string {
++  const fwd = request.headers.get("x-forwarded-for");
++  if (fwd) return fwd.split(",")[0]?.trim() || "unknown";
++  return request.headers.get("x-real-ip")?.trim() || "unknown";
++}
+diff --git a/src/lib/receipt.ts b/src/lib/receipt.ts
+new file mode 100644
+index 0000000..9f8934d
+--- /dev/null
++++ b/src/lib/receipt.ts
+@@ -0,0 +1,60 @@
++import { createHmac, timingSafeEqual } from "node:crypto";
++import { getReceiptSecret } from "@/lib/secret";
++
++/**
++ * Receipts are stateless: everything shown on the receipt page lives inside a
++ * signed token in the URL, so no database is needed and the page cannot be
++ * forged or edited without the server's secret.
++ */
++export type ReceiptPayload = {
++  v: 1;
++  /** Payment method. */
++  m: "card" | "venmo";
++  /** Amount in cents. */
++  c: number;
++  /** Pay-spot slug. */
++  l: string;
++  /** Unix seconds when the receipt was issued. */
++  t: number;
++  /** Helcim transaction ID, or the Venmo note code. */
++  r: string;
++};
++
++function sign(body: string): string {
++  return createHmac("sha256", getReceiptSecret())
++    .update(`receipt:${body}`)
++    .digest("base64url");
++}
++
++export function signReceipt(payload: ReceiptPayload): string {
++  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
++  return `${body}.${sign(body)}`;
++}
++
++export function verifyReceipt(token: string): ReceiptPayload | null {
++  const [body, signature, extra] = token.split(".");
++  if (!body || !signature || extra !== undefined) return null;
++
++  const expected = Buffer.from(sign(body));
++  const actual = Buffer.from(signature);
++  if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
++    return null;
++  }
++
++  try {
++    const p = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
++    if (
++      p?.v === 1 &&
++      (p.m === "card" || p.m === "venmo") &&
++      Number.isInteger(p.c) &&
++      typeof p.l === "string" &&
++      Number.isInteger(p.t) &&
++      typeof p.r === "string"
++    ) {
++      return p as ReceiptPayload;
++    }
++  } catch {
++    // fall through
++  }
++  return null;
++}
+diff --git a/src/lib/secret.ts b/src/lib/secret.ts
+new file mode 100644
+index 0000000..46cd671
+--- /dev/null
++++ b/src/lib/secret.ts
+@@ -0,0 +1,8 @@
++/** Server-side signing secret. Set RECEIPT_SECRET to a long random string. */
++export function getReceiptSecret(): string {
++  const secret = process.env.RECEIPT_SECRET;
++  if (!secret || secret.length < 16) {
++    throw new Error("RECEIPT_SECRET must be set (at least 16 characters).");
++  }
++  return secret;
++}
+diff --git a/src/lib/venmo.ts b/src/lib/venmo.ts
+new file mode 100644
+index 0000000..0309d9c
+--- /dev/null
++++ b/src/lib/venmo.ts
+@@ -0,0 +1,20 @@
++import { getPaySpot } from "@/data/pay-spots";
++import type { ReceiptPayload } from "@/lib/receipt";
++
++/** The note the customer sends with their Venmo payment (shows in Venmo history). */
++export function venmoNote(p: ReceiptPayload): string {
++  const spot = getPaySpot(p.l);
++  return `Perdurable Rotations - ${spot?.shortName ?? p.l} - ${p.r}`;
++}
++
++/** Link that opens Venmo (app on phones, web otherwise) with amount and note filled in. */
++export function venmoLink(p: ReceiptPayload): string | null {
++  const username = process.env.VENMO_BUSINESS_USERNAME?.replace(/^@/, "");
++  if (!username) return null;
++  const params = new URLSearchParams({
++    txn: "pay",
++    amount: (p.c / 100).toFixed(2),
++    note: venmoNote(p),
++  });
++  return `https://venmo.com/${encodeURIComponent(username)}?${params}`;
++}
