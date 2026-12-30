@@ -48,28 +48,33 @@ export default async function ReceiptPage({ params }: Props) {
 
   const spot = getPaySpot(receipt.l);
   const isCard = receipt.m === "card";
-  const link = isCard ? null : venmoLink(receipt);
+  // "venmo" is the plain link, which the site cannot confirm.
+  const isLink = receipt.m === "venmo";
+  const isPending = receipt.m === "paypal-pending";
+  const link = isLink ? venmoLink(receipt) : null;
 
   return (
     <div className="mx-auto max-w-lg px-4 py-10 sm:px-6">
       <div className="rounded-2xl border-2 border-[var(--color-border)] bg-[var(--color-surface)] p-6 shadow-sm">
         <p className="text-sm font-semibold uppercase tracking-wide text-[var(--color-foreground-muted)]">
-          Perdurable Rotations · {isCard ? "Receipt" : "Payment request"}
+          Perdurable Rotations · {isLink ? "Payment request" : "Receipt"}
         </p>
 
-        {isCard ? (
+        {!isLink && !isPending ? (
           <p
             className="mt-4 inline-block rounded-full bg-[var(--color-accent)] px-3 py-1 text-sm font-semibold text-[var(--color-accent-contrast)]"
             role="status"
           >
-            ✓ Paid by card
+            ✓ Paid by {isCard ? "card" : "Venmo"}
           </p>
         ) : (
           <p
             className="mt-4 rounded-lg border-4 border-dashed border-[var(--color-accent)] px-3 py-2 text-xl font-bold text-[var(--color-foreground)]"
             role="status"
           >
-            NOT YET PAID: finish in Venmo
+            {isPending
+              ? "PAYMENT PENDING: not confirmed yet"
+              : "NOT YET PAID: finish in Venmo"}
           </p>
         )}
 
@@ -92,7 +97,7 @@ export default async function ReceiptPage({ params }: Props) {
           </div>
           <div className="flex justify-between gap-4">
             <dt className="text-[var(--color-foreground-muted)]">
-              {isCard ? "Transaction" : "Venmo code"}
+              {isLink ? "Venmo code" : "Transaction"}
             </dt>
             <dd className="text-right font-mono font-medium text-[var(--color-foreground)]">
               {receipt.r}
@@ -107,7 +112,12 @@ export default async function ReceiptPage({ params }: Props) {
         </dl>
       </div>
 
-      {isCard ? (
+      {isPending ? (
+        <p className="mt-6 text-sm text-[var(--color-foreground-muted)]">
+          PayPal is still processing this payment. Don&apos;t pay again. Save
+          this link and show it to us if asked.
+        </p>
+      ) : !isLink ? (
         <p className="mt-6 text-sm text-[var(--color-foreground-muted)]">
           Show this screen to the clerk
           {spot && !spot.staffed ? " (or just keep it for your records)" : ""}.

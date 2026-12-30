@@ -43,6 +43,21 @@ export async function notifyCardPayment(
   );
 }
 
+/** Sent when PayPal reports a Venmo payment. */
+export async function notifyVenmoPaid(
+  info: PaymentInfo & { transactionId: string; pending: boolean },
+) {
+  const state = info.pending ? "PENDING, not confirmed" : "paid";
+  await emailOwner(
+    `Venmo ${state}: ${formatCents(info.cents)} at ${info.spotName}`,
+    [
+      `Amount: ${formatCents(info.cents)}`,
+      `Location: ${info.spotName}`,
+      `PayPal transaction ID: ${info.transactionId}`,
+    ],
+  );
+}
+
 /** Sent when someone starts a Venmo payment. No money has been confirmed. */
 export async function notifyVenmoStarted(info: PaymentInfo & { code: string }) {
   await emailOwner(

@@ -9,14 +9,14 @@ import { getReceiptSecret } from "@/lib/secret";
 export type ReceiptPayload = {
   v: 1;
   /** Payment method. */
-  m: "card" | "venmo";
+  m: "card" | "venmo" | "paypal" | "paypal-pending";
   /** Amount in cents. */
   c: number;
   /** Pay-spot slug. */
   l: string;
   /** Unix seconds when the receipt was issued. */
   t: number;
-  /** Helcim transaction ID, or the Venmo note code. */
+  /** Helcim or PayPal transaction ID, or the Venmo note code. */
   r: string;
 };
 
@@ -45,7 +45,7 @@ export function verifyReceipt(token: string): ReceiptPayload | null {
     const p = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
     if (
       p?.v === 1 &&
-      (p.m === "card" || p.m === "venmo") &&
+      ["card", "venmo", "paypal", "paypal-pending"].includes(p.m) &&
       Number.isInteger(p.c) &&
       typeof p.l === "string" &&
       Number.isInteger(p.t) &&

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { VenmoButton, type VenmoStatus } from "@/components/VenmoButton";
 import { MAX_CENTS, MIN_CENTS, formatCents } from "@/lib/money";
 
 declare global {
@@ -34,7 +35,12 @@ function loadHelcimScript(): Promise<void> {
 const button =
   "inline-flex min-h-12 w-full items-center justify-center rounded-lg px-4 py-3 text-base font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)] disabled:cursor-not-allowed disabled:opacity-60";
 
-export function PayForm({ slug }: { slug: string }) {
+type Props = {
+  slug: string;
+  paypal: { clientId: string; sandbox: boolean } | null;
+};
+
+export function PayForm({ slug, paypal }: Props) {
   const router = useRouter();
   const amountId = useId();
   const errorId = useId();
@@ -43,6 +49,9 @@ export function PayForm({ slug }: { slug: string }) {
   const [busy, setBusy] = useState<null | "card" | "venmo">(null);
   const [error, setError] = useState<string | null>(null);
   const cleanup = useRef<(() => void) | null>(null);
+  const [venmo, setVenmo] = useState<VenmoStatus>(
+    paypal ? "loading" : "unavailable",
+  );
 
   useEffect(() => () => cleanup.current?.(), []);
 
@@ -84,6 +93,29 @@ export function PayForm({ slug }: { slug: string }) {
       router.push(receiptUrl);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
+      setBusy(null);
+    }
+  }
+
+  async function createVenmoOrder(): Promise<string> {
+    setError(null);
+    const { orderId } = await post<{ orderId: string }>("/api/pay/paypal/create", {
+      slug,
+      amount: amount.trim(),
+    });
+    return orderId;
+  }
+
+  async function captureVenmoOrder(orderId: string) {
+    setBusy("venmo");
+    try {
+      const { receiptUrl } = await post<{ receiptUrl: string }>(
+        "/api/pay/paypal/capture",
+        { orderId },
+      );
+      router.push(receiptUrl);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not confirm payment.");
       setBusy(null);
     }
   }
@@ -203,15 +235,40 @@ export function PayForm({ slug }: { slug: string }) {
         >
           {busy === "card" ? "Working…" : "Pay by card"}
         </button>
-        <button
-          type="button"
-          onClick={payWithVenmo}
-          disabled={busy !== null}
-          className={`${button} border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-foreground)] hover:bg-[var(--color-surface-muted)]`}
-        >
-          {busy === "venmo" ? "Working…" : "Pay with Venmo"}
-        </button>
+        <div className={busy === "card" ? "pointer-events-none opacity-60" : ""}>
+          {paypal ? (
+            <VenmoButton
+              {...paypal}
+              status={venmo}
+              onStatus={setVenmo}
+              validate={validate}
+              createOrder={createVenmoOrder}
+              capture={captureVenmoOrder}
+              onFail={(message) => {
+                setError(message);
+                setBusy(null);
+              }}
+            />
+          ) : null}
+          {venmo === "unavailable" ? (
+          <button
+            type="button"
+            onClick={payWithVenmo}
+            disabled={busy !== null}
+            className={`${button} border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-foreground)] hover:bg-[var(--color-surface-muted)]`}
+          >
+            {busy === "venmo" ? "Working…" : "Pay with Venmo"}
+          </button>
+          ) : null}
+        </div>
       </div>
+
+      {paypal && venmo === "unavailable" ? (
+        <p className="text-sm text-[var(--color-foreground-muted)]">
+          For instant Venmo confirmation, open this page in Safari (iPhone) or
+          Chrome (Android).
+        </p>
+      ) : null}
     </form>
   );
 }

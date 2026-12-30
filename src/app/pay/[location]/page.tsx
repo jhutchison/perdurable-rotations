@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PayForm } from "@/components/PayForm";
-import { PAY_SPOTS, getPaySpot } from "@/data/pay-spots";
+import { getPaySpot } from "@/data/pay-spots";
+import { paypalConfig } from "@/lib/paypal";
+
+// Read the PayPal settings on each visit, not only when the site is built.
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ location: string }> };
 
@@ -9,10 +13,6 @@ export const metadata: Metadata = {
   title: "Pay",
   robots: { index: false, follow: false },
 };
-
-export function generateStaticParams() {
-  return PAY_SPOTS.map((s) => ({ location: s.slug }));
-}
 
 export default async function PayPage({ params }: Props) {
   const { location } = await params;
@@ -34,7 +34,7 @@ export default async function PayPage({ params }: Props) {
         </p>
       ) : null}
       <div className="mt-8">
-        <PayForm slug={spot.slug} />
+        <PayForm slug={spot.slug} paypal={paypalConfig()} />
       </div>
       <p className="mt-8 text-sm text-[var(--color-foreground-muted)]">
         Card payments are handled securely by Helcim. We never see your card
