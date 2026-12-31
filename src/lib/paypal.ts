@@ -77,7 +77,13 @@ export type PayPalOrder = {
     custom_id?: string;
     amount?: Money;
     payments?: {
-      captures?: { id: string; status: string; amount: Money; custom_id?: string }[];
+      captures?: {
+        id: string;
+        status: string;
+        amount: Money;
+        custom_id?: string;
+        create_time?: string;
+      }[];
     };
   }[];
 };
@@ -110,6 +116,9 @@ async function getOrder(id: string): Promise<PayPalOrder> {
  * Takes the money for an approved order. The browser and the webhook may both
  * try; `firstTime` is true only for the call that actually captured it.
  */
+/** Thrown while the buyer has not yet approved the order in Venmo. */
+export class NotApprovedError extends Error {}
+
 export async function captureOrder(
   id: string,
 ): Promise<{ order: PayPalOrder; firstTime: boolean }> {
@@ -122,6 +131,7 @@ export async function captureOrder(
   if (issue === "ORDER_ALREADY_CAPTURED") {
     return { order: await getOrder(id), firstTime: false };
   }
+  if (issue === "ORDER_NOT_APPROVED") throw new NotApprovedError(issue);
   throw new Error(`PayPal capture failed: ${status} ${issue ?? ""}`);
 }
 

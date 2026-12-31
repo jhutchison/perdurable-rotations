@@ -106,23 +106,96 @@ export function PayForm({ slug, paypal, testNote }: Props) {
     setVenmoReason(reason);
   }
 
+  // The Venmo app does not always bring the buyer back by itself, and Safari
+  // may reload the page, so the open order is remembered in the browser.
+  const pendingKey = `venmo-order:${slug}`;
+  const finishing = useRef<Promise<string> | null>(null);
+
+  function remember(orderId: string | null) {
+    try {
+      if (orderId) {
+        localStorage.setItem(pendingKey, JSON.stringify({ orderId, at: Date.now() }));
+      } else {
+        localStorage.removeItem(pendingKey);
+      }
+    } catch {
+      // Private browsing: the PayPal button still works without this.
+    }
+  }
+
+  function pendingOrder(): string | null {
+    try {
+      const saved = JSON.parse(localStorage.getItem(pendingKey) ?? "null");
+      return saved && Date.now() - saved.at < 3 * 60 * 60 * 1000
+        ? saved.orderId
+        : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** One capture request at a time, shared by the button and the check below. */
+  function finishOrder(orderId: string): Promise<string> {
+    finishing.current ??= post<{ receiptUrl: string }>("/api/pay/paypal/capture", {
+      orderId,
+    })
+      .then(({ receiptUrl }) => {
+        remember(null);
+        return receiptUrl;
+      })
+      .finally(() => {
+        finishing.current = null;
+      });
+    return finishing.current;
+  }
+
+  const checkPending = useRef(async () => {});
+  useEffect(() => {
+    checkPending.current = async () => {
+      const orderId = pendingOrder();
+      if (!orderId || document.visibilityState !== "visible") return;
+      try {
+        router.push(await finishOrder(orderId));
+      } catch {
+        // Not approved yet, or a passing error. It is checked again.
+      }
+    };
+  });
+
+  useEffect(() => {
+    if (!paypal) return;
+    let timers: ReturnType<typeof setTimeout>[] = [];
+    // Approval can take a moment to register, so look a few times.
+    const check = () => {
+      timers.forEach(clearTimeout);
+      timers = [0, 3000, 8000, 15000, 30000].map((ms) =>
+        setTimeout(() => checkPending.current(), ms),
+      );
+    };
+    check();
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("pageshow", check);
+    return () => {
+      timers.forEach(clearTimeout);
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("pageshow", check);
+    };
+  }, [paypal]);
+
   async function createVenmoOrder(): Promise<string> {
     setError(null);
     const { orderId } = await post<{ orderId: string }>("/api/pay/paypal/create", {
       slug,
       amount: amount.trim(),
     });
+    remember(orderId);
     return orderId;
   }
 
   async function captureVenmoOrder(orderId: string) {
     setBusy("venmo");
     try {
-      const { receiptUrl } = await post<{ receiptUrl: string }>(
-        "/api/pay/paypal/capture",
-        { orderId },
-      );
-      router.push(receiptUrl);
+      router.push(await finishOrder(orderId));
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not confirm payment.");
       setBusy(null);
@@ -276,6 +349,12 @@ export function PayForm({ slug, paypal, testNote }: Props) {
         <p className="text-sm text-[var(--color-foreground-muted)]">
           For instant Venmo confirmation, open this page in Safari (iPhone) or
           Chrome (Android).
+        </p>
+      ) : null}
+
+      {paypal && venmo === "ready" ? (
+        <p className="text-sm text-[var(--color-foreground-muted)]">
+          After paying in Venmo, come back to this page to get your receipt.
         </p>
       ) : null}
 

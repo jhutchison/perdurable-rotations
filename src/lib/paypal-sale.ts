@@ -26,7 +26,8 @@ export async function completePayPalSale(orderId: string): Promise<string> {
     m: pending ? "paypal-pending" : "paypal",
     c: cents,
     l: spot.slug,
-    t: Math.floor(Date.now() / 1000),
+    // The payment time, so asking again later does not make a "fresh" receipt.
+    t: Math.floor((Date.parse(capture.create_time ?? "") || Date.now()) / 1000),
     r: capture.id,
   });
 
