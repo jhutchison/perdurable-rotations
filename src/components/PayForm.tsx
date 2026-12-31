@@ -38,8 +38,8 @@ const button =
 type Props = {
   slug: string;
   paypal: { clientId: string; sandbox: boolean } | null;
-  /** Set on test deployments only. */
-  testNote: string | null;
+  /** Temporary troubleshooting text. */
+  testNote: string;
 };
 
 export function PayForm({ slug, paypal, testNote }: Props) {
@@ -279,12 +279,10 @@ export function PayForm({ slug, paypal, testNote }: Props) {
         </p>
       ) : null}
 
-      {testNote ? (
-        <p className="break-words text-xs text-[var(--color-foreground-muted)]">
-          Test note ({testNote}). Button: {venmo}
-          {venmoReason ? `, ${venmoReason}` : ""}
-        </p>
-      ) : null}
+      <p className="break-words text-xs text-[var(--color-foreground-muted)]">
+        Test note ({testNote}). Button: {venmo}
+        {venmoReason ? `, ${venmoReason}` : ""}
+      </p>
     </form>
   );
 }

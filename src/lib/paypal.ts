@@ -21,17 +21,20 @@ export function paypalConfig(): { clientId: string; sandbox: boolean } | null {
 }
 
 /**
- * Test deployments only: says on the pay page why PayPal is on or off. Names
- * settings but never shows their values. Returns null on the live site.
+ * Troubleshooting note for the pay page: says why PayPal is on or off. Names
+ * settings but never shows their values. Customers can see it, so remove it
+ * once Venmo is working.
  */
-export function paypalTestNote(): string | null {
-  if (process.env.VERCEL_ENV === "production") return null;
+export function paypalTestNote(): string {
+  const where = process.env.VERCEL_ENV ?? "local";
   const problems = [
     process.env.VENMO_MODE === "link" && "VENMO_MODE is set to link",
     !process.env.PAYPAL_CLIENT_ID && "PAYPAL_CLIENT_ID is missing",
     !process.env.PAYPAL_CLIENT_SECRET && "PAYPAL_CLIENT_SECRET is missing",
+    where === "production" &&
+      !isLive() &&
+      "production ignores sandbox keys (PAYPAL_ENV is not live)",
   ].filter(Boolean);
-  const where = process.env.VERCEL_ENV ?? "local";
   return `${where}: ${problems.length ? problems.join("; ") : "PayPal settings found"}`;
 }
 
