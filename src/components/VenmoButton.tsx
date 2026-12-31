@@ -24,7 +24,7 @@ type Props = {
   clientId: string;
   sandbox: boolean;
   status: VenmoStatus;
-  onStatus: (status: VenmoStatus) => void;
+  onStatus: (status: VenmoStatus, reason?: string) => void;
   /** Returns false (and shows why) when the amount is not valid. */
   validate: () => boolean;
   createOrder: () => Promise<string>;
@@ -68,7 +68,10 @@ export function VenmoButton(props: Props) {
     let cancelled = false;
     let buttons: Buttons | undefined;
     // Do not leave the buyer waiting if PayPal is slow or blocked.
-    const timer = setTimeout(() => latest.current.onStatus("unavailable"), 8000);
+    const timer = setTimeout(
+      () => latest.current.onStatus("unavailable", "PayPal took over 8 seconds"),
+      8000,
+    );
     let createFailed = false;
 
     loadSdk(clientId, sandbox)
@@ -103,9 +106,10 @@ export function VenmoButton(props: Props) {
         clearTimeout(timer);
         if (!cancelled) latest.current.onStatus("ready");
       })
-      .catch(() => {
+      .catch((e) => {
         clearTimeout(timer);
-        if (!cancelled) latest.current.onStatus("unavailable");
+        const reason = e instanceof Error ? e.message : String(e);
+        if (!cancelled) latest.current.onStatus("unavailable", reason);
       });
 
     return () => {

@@ -38,9 +38,11 @@ const button =
 type Props = {
   slug: string;
   paypal: { clientId: string; sandbox: boolean } | null;
+  /** Set on test deployments only. */
+  testNote: string | null;
 };
 
-export function PayForm({ slug, paypal }: Props) {
+export function PayForm({ slug, paypal, testNote }: Props) {
   const router = useRouter();
   const amountId = useId();
   const errorId = useId();
@@ -95,6 +97,13 @@ export function PayForm({ slug, paypal }: Props) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
       setBusy(null);
     }
+  }
+
+  const [venmoReason, setVenmoReason] = useState("");
+
+  function updateVenmo(status: VenmoStatus, reason = "") {
+    setVenmo(status);
+    setVenmoReason(reason);
   }
 
   async function createVenmoOrder(): Promise<string> {
@@ -240,7 +249,7 @@ export function PayForm({ slug, paypal }: Props) {
             <VenmoButton
               {...paypal}
               status={venmo}
-              onStatus={setVenmo}
+              onStatus={updateVenmo}
               validate={validate}
               createOrder={createVenmoOrder}
               capture={captureVenmoOrder}
@@ -267,6 +276,13 @@ export function PayForm({ slug, paypal }: Props) {
         <p className="text-sm text-[var(--color-foreground-muted)]">
           For instant Venmo confirmation, open this page in Safari (iPhone) or
           Chrome (Android).
+        </p>
+      ) : null}
+
+      {testNote ? (
+        <p className="break-words text-xs text-[var(--color-foreground-muted)]">
+          Test note ({testNote}). Button: {venmo}
+          {venmoReason ? `, ${venmoReason}` : ""}
         </p>
       ) : null}
     </form>

@@ -20,6 +20,21 @@ export function paypalConfig(): { clientId: string; sandbox: boolean } | null {
   return { clientId, sandbox: !isLive() };
 }
 
+/**
+ * Test deployments only: says on the pay page why PayPal is on or off. Names
+ * settings but never shows their values. Returns null on the live site.
+ */
+export function paypalTestNote(): string | null {
+  if (process.env.VERCEL_ENV === "production") return null;
+  const problems = [
+    process.env.VENMO_MODE === "link" && "VENMO_MODE is set to link",
+    !process.env.PAYPAL_CLIENT_ID && "PAYPAL_CLIENT_ID is missing",
+    !process.env.PAYPAL_CLIENT_SECRET && "PAYPAL_CLIENT_SECRET is missing",
+  ].filter(Boolean);
+  const where = process.env.VERCEL_ENV ?? "local";
+  return `${where}: ${problems.length ? problems.join("; ") : "PayPal settings found"}`;
+}
+
 async function accessToken(): Promise<string> {
   const basic = Buffer.from(
     `${process.env.PAYPAL_CLIENT_ID}:${process.env.PAYPAL_CLIENT_SECRET}`,
