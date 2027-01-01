@@ -120,7 +120,7 @@ export default async function ReceiptPage({ params }: Props) {
       ) : !isLink ? (
         <p className="mt-6 text-sm text-[var(--color-foreground-muted)]">
           Show this screen to the clerk
-          {spot && !spot.staffed ? " (or just keep it for your records)" : ""}.
+          
           Save the link if you want to come back to it.
         </p>
       ) : (
@@ -139,18 +139,12 @@ export default async function ReceiptPage({ params }: Props) {
               Tap <strong>Open Venmo</strong> and send the payment. Keep the
               note exactly as filled in.
             </li>
-            {spot && !spot.staffed ? (
-              <li>
-                Send it before you leave. Your Venmo confirmation is your proof
-                of payment.
-              </li>
-            ) : (
+      
               <li>
                 Show the clerk your Venmo confirmation screen, with the amount
                 and code <span className="font-mono">{receipt.r}</span>. This
                 page is not proof of payment.
               </li>
-            )}
           </ol>
           {link ? (
             <a

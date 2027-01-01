@@ -1,4 +1,4 @@
-import spots from "./box-locations.json";
+import spots from "./self-pay-box-locations.json";
 
 /**
  * A place where customers can scan a QR code to pay.
@@ -13,7 +13,6 @@ export type RecordCrateLocation = {
   /** Short label used in Venmo notes and emails. */
   shortName: string;
   /** false = unattended crate (honor system). */
-  staffed: boolean;
 };
 
 export const RECORD_CRATE_LOCATIONS: RecordCrateLocation[] = spots;

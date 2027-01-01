@@ -27,12 +27,6 @@ export default async function PayPage({ params }: Props) {
       <h1 className="mt-1 font-[family-name:var(--font-display)] text-3xl text-[var(--color-foreground)]">
         {spot.name}
       </h1>
-      {!spot.staffed ? (
-        <p className="mt-3 text-[var(--color-foreground-muted)]">
-          This crate runs on the honor system. Add up your picks, pay below
-          before you leave.
-        </p>
-      ) : null}
       <div className="mt-8">
         <PayForm slug={spot.slug} paypal={paypalConfig()}
           testNote={paypalTestNote()}
