@@ -89,6 +89,14 @@ export default async function ReceiptPage({ params }: Props) {
               {spot?.name ?? receipt.l}
             </dd>
           </div>
+          {receipt.n ? (
+            <div className="flex justify-between gap-4">
+              <dt className="text-[var(--color-foreground-muted)]">Records</dt>
+              <dd className="text-right font-medium text-[var(--color-foreground)] [overflow-wrap:anywhere]">
+                {receipt.n}
+              </dd>
+            </div>
+          ) : null}
           <div className="flex justify-between gap-4">
             <dt className="text-[var(--color-foreground-muted)]">Date</dt>
             <dd className="text-right font-medium text-[var(--color-foreground)]">

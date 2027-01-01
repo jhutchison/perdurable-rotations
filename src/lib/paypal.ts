@@ -1,4 +1,5 @@
 /** Server-only helpers for PayPal Orders v2, used for Venmo payments. */
+import { clip } from "@/lib/records";
 
 const isLive = () => process.env.PAYPAL_ENV === "live";
 
@@ -88,15 +89,27 @@ export type PayPalOrder = {
   }[];
 };
 
-export async function createOrder(cents: number, slug: string): Promise<string> {
+/** What PayPal (and so Venmo) shows for the order, with the records in it. */
+function orderDescription(summary: string): string {
+  return clip(`Perdurable Rotations: ${summary}`, 127); // PayPal's limit
+}
+
+export async function createOrder(
+  cents: number,
+  slug: string,
+  /** One-line list of the records, see lib/records.ts. */
+  summary: string,
+): Promise<string> {
   const { ok, status, json } = await call(
     "/v2/checkout/orders",
     JSON.stringify({
       intent: "CAPTURE",
       purchase_units: [
         {
-          custom_id: slug,
-          description: "Perdurable Rotations records",
+          // "slug|records". Read back by lib/paypal-sale.ts, so the webhook
+          // can finish a sale with the records even if the buyer never returns.
+          custom_id: `${slug}|${summary}`,
+          description: orderDescription(summary),
           amount: { currency_code: "USD", value: (cents / 100).toFixed(2) },
         },
       ],

@@ -4,6 +4,7 @@ import {
   createHash,
   randomBytes,
 } from "node:crypto";
+import type { RecordEntry } from "@/lib/records";
 import { getReceiptSecret } from "@/lib/secret";
 
 /**
@@ -21,6 +22,8 @@ export type PaySession = {
   l: string;
   /** Expiry, ms since epoch. */
   e: number;
+  /** The records being bought. */
+  k?: RecordEntry[];
 };
 
 function key(): Buffer {

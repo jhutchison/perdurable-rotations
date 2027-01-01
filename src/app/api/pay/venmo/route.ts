@@ -3,6 +3,7 @@ import { getRecordCrateLocation } from "@/data/record-crate-location";
 import { checkAmountRange, parseAmountToCents } from "@/lib/money";
 import { notifyVenmoStarted } from "@/lib/notify";
 import { clientIp, isRateLimited } from "@/lib/rate-limit";
+import { cleanRecords, summarizeRecords } from "@/lib/records";
 import { signReceipt } from "@/lib/receipt";
 
 export const runtime = "nodejs";
@@ -32,7 +33,7 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { slug?: unknown; amount?: unknown };
+  let body: { slug?: unknown; amount?: unknown; records?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -41,6 +42,14 @@ export async function POST(request: Request) {
 
   const spot = typeof body.slug === "string" ? getRecordCrateLocation(body.slug) : undefined;
   if (!spot) return Response.json({ error: "Unknown location." }, { status: 400 });
+
+  const records = cleanRecords(body.records);
+  if (!records) {
+    return Response.json(
+      { error: "Add the title and artist of each record first." },
+      { status: 400 },
+    );
+  }
 
   const cents = parseAmountToCents(body.amount);
   if (cents === null) {
@@ -64,9 +73,15 @@ export async function POST(request: Request) {
     l: spot.slug,
     t: Math.floor(Date.now() / 1000),
     r: code,
+    n: summarizeRecords(records),
   });
 
-  await notifyVenmoStarted({ cents, spotName: spot.name, code });
+  await notifyVenmoStarted({
+    cents,
+    spotName: spot.name,
+    code,
+    records: records.map((r) => `${r.title} by ${r.artist}`),
+  });
 
   return Response.json({ receiptUrl: `/receipt/${token}` });
 }

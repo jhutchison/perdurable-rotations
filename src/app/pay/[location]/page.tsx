@@ -1,23 +1,27 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { PayForm } from "@/components/PayForm";
+import { RecordsForm } from "@/components/RecordsForm";
 import { getRecordCrateLocation } from "@/data/record-crate-location";
-import { paypalConfig, paypalTestNote } from "@/lib/paypal";
+import { recordsFromSearchParams } from "@/lib/records";
 
-// Read the PayPal settings on each visit, not only when the site is built.
-export const dynamic = "force-dynamic";
-
-type Props = { params: Promise<{ location: string }> };
+type Props = {
+  params: Promise<{ location: string }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+};
 
 export const metadata: Metadata = {
   title: "Pay",
   robots: { index: false, follow: false },
 };
 
-export default async function PayPage({ params }: Props) {
+/** Step 1 of checkout: which records are you buying? */
+export default async function RecordsPage({ params, searchParams }: Props) {
   const { location } = await params;
   const spot = getRecordCrateLocation(location);
   if (!spot) redirect("/pay");
+
+  // Coming back from the payment step to fix a title keeps what was typed.
+  const initial = recordsFromSearchParams(await searchParams);
 
   return (
     <div className="mx-auto max-w-lg px-4 py-12 sm:px-6">
@@ -27,15 +31,16 @@ export default async function PayPage({ params }: Props) {
       <h1 className="mt-1 font-[family-name:var(--font-display)] text-3xl text-[var(--color-foreground)]">
         {spot.name}
       </h1>
-      <div className="mt-8">
-        <PayForm slug={spot.slug} paypal={paypalConfig()}
-          testNote={paypalTestNote()}
-        />
-      </div>
-      <p className="mt-8 text-sm text-[var(--color-foreground-muted)]">
-        Card payments are handled securely by Helcim. We never see your card
-        number.
+      <h2 className="mt-8 text-xl font-semibold text-[var(--color-foreground)]">
+        What are you buying?
+      </h2>
+      <p className="mt-2 text-[var(--color-foreground-muted)]">
+        List each record&apos;s title and artist. It goes on your receipt and
+        helps us keep our stock count right.
       </p>
+      <div className="mt-6">
+        <RecordsForm slug={spot.slug} initial={initial} />
+      </div>
     </div>
   );
 }

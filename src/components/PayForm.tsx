@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { VenmoButton, type VenmoStatus } from "@/components/VenmoButton";
 import { MAX_CENTS, MIN_CENTS, formatCents } from "@/lib/money";
+import type { RecordEntry } from "@/lib/records";
 
 declare global {
   interface Window {
@@ -37,12 +38,14 @@ const button =
 
 type Props = {
   slug: string;
+  /** What the customer is buying, from step 1. Sent with every payment. */
+  records: RecordEntry[];
   paypal: { clientId: string; sandbox: boolean } | null;
   /** Temporary troubleshooting text. */
   testNote: string;
 };
 
-export function PayForm({ slug, paypal, testNote }: Props) {
+export function PayForm({ slug, records, paypal, testNote }: Props) {
   const router = useRouter();
   const amountId = useId();
   const errorId = useId();
@@ -90,6 +93,7 @@ export function PayForm({ slug, paypal, testNote }: Props) {
     try {
       const { receiptUrl } = await post<{ receiptUrl: string }>("/api/pay/venmo", {
         slug,
+        records,
         amount: amount.trim(),
       });
       router.push(receiptUrl);
@@ -186,6 +190,7 @@ export function PayForm({ slug, paypal, testNote }: Props) {
     setError(null);
     const { orderId } = await post<{ orderId: string }>("/api/pay/paypal/create", {
       slug,
+      records,
       amount: amount.trim(),
     });
     remember(orderId);
@@ -210,7 +215,7 @@ export function PayForm({ slug, paypal, testNote }: Props) {
       const { checkoutToken, session } = await post<{
         checkoutToken: string;
         session: string;
-      }>("/api/pay/helcim/initialize", { slug, amount: amount.trim() });
+      }>("/api/pay/helcim/initialize", { slug, records, amount: amount.trim() });
 
       await loadHelcimScript();
 

@@ -2,6 +2,7 @@ import { getRecordCrateLocation } from "@/data/record-crate-location";
 import { verifyHelcimHash } from "@/lib/helcim";
 import { notifyCardPayment } from "@/lib/notify";
 import { openPaySession } from "@/lib/pay-session";
+import { summarizeRecords } from "@/lib/records";
 import { signReceipt } from "@/lib/receipt";
 
 export const runtime = "nodejs";
@@ -105,12 +106,14 @@ export async function POST(request: Request) {
     l: spot.slug,
     t: Math.floor(Date.now() / 1000),
     r: transactionId,
+    n: session.k ? summarizeRecords(session.k) : undefined,
   });
 
   await notifyCardPayment({
     cents: session.c,
     spotName: spot.name,
     transactionId,
+    records: session.k?.map((r) => `${r.title} by ${r.artist}`),
   });
 
   return Response.json({ receiptUrl: `/receipt/${token}` });

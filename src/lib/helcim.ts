@@ -7,9 +7,17 @@ export type HelcimCheckout = { checkoutToken: string; secretToken: string };
 /** Starts a HelcimPay.js checkout session. Must run on the server. */
 export async function initializeHelcimCheckout(
   cents: number,
+  /** One-line list of the records, see lib/records.ts. */
+  recordsSummary?: string,
 ): Promise<HelcimCheckout> {
   const apiToken = process.env.HELCIM_API_TOKEN;
   if (!apiToken) throw new Error("HELCIM_API_TOKEN is not set.");
+
+  const amountNumber = Number((cents / 100).toFixed(2));
+  // Off by default. The invoiceRequest field names above come from memory of
+  // Helcim's API, not from its docs, so try them in the Helcim sandbox before
+  // setting HELCIM_SEND_RECORDS=1. The records always reach the owner email.
+  const sendRecords = process.env.HELCIM_SEND_RECORDS === "1" && !!recordsSummary;
 
   const res = await fetch(INITIALIZE_URL, {
     method: "POST",
@@ -20,9 +28,24 @@ export async function initializeHelcimCheckout(
     },
     body: JSON.stringify({
       paymentType: "purchase",
-      amount: Number((cents / 100).toFixed(2)),
+      amount: amountNumber,
       currency: "USD",
       language: "en",
+      ...(sendRecords
+        ? {
+            invoiceRequest: {
+              lineItems: [
+                {
+                  sku: "RECORDS",
+                  description: recordsSummary,
+                  quantity: 1,
+                  price: amountNumber,
+                  total: amountNumber,
+                },
+              ],
+            },
+          }
+        : {}),
     }),
   });
 

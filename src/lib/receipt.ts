@@ -18,6 +18,8 @@ export type ReceiptPayload = {
   t: number;
   /** Helcim or PayPal transaction ID, or the Venmo note code. */
   r: string;
+  /** One-line summary of the records bought. */
+  n?: string;
 };
 
 function sign(body: string): string {
@@ -49,7 +51,8 @@ export function verifyReceipt(token: string): ReceiptPayload | null {
       Number.isInteger(p.c) &&
       typeof p.l === "string" &&
       Number.isInteger(p.t) &&
-      typeof p.r === "string"
+      typeof p.r === "string" &&
+      (p.n === undefined || typeof p.n === "string")
     ) {
       return p as ReceiptPayload;
     }

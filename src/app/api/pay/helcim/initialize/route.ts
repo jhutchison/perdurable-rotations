@@ -3,6 +3,7 @@ import { initializeHelcimCheckout } from "@/lib/helcim";
 import { checkAmountRange, parseAmountToCents } from "@/lib/money";
 import { sealPaySession } from "@/lib/pay-session";
 import { clientIp, isRateLimited } from "@/lib/rate-limit";
+import { cleanRecords, summarizeRecords } from "@/lib/records";
 
 export const runtime = "nodejs";
 
@@ -16,7 +17,7 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { slug?: unknown; amount?: unknown };
+  let body: { slug?: unknown; amount?: unknown; records?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -26,6 +27,14 @@ export async function POST(request: Request) {
   const spot = typeof body.slug === "string" ? getRecordCrateLocation(body.slug) : undefined;
   if (!spot) return Response.json({ error: "Unknown location." }, { status: 400 });
 
+  const records = cleanRecords(body.records);
+  if (!records) {
+    return Response.json(
+      { error: "Add the title and artist of each record first." },
+      { status: 400 },
+    );
+  }
+
   const cents = parseAmountToCents(body.amount);
   if (cents === null) {
     return Response.json({ error: "Enter a valid amount." }, { status: 400 });
@@ -34,12 +43,16 @@ export async function POST(request: Request) {
   if (rangeError) return Response.json({ error: rangeError }, { status: 400 });
 
   try {
-    const { checkoutToken, secretToken } = await initializeHelcimCheckout(cents);
+    const { checkoutToken, secretToken } = await initializeHelcimCheckout(
+      cents,
+      summarizeRecords(records),
+    );
     const session = sealPaySession({
       s: secretToken,
       c: cents,
       l: spot.slug,
       e: Date.now() + SESSION_MS,
+      k: records,
     });
     return Response.json({ checkoutToken, session });
   } catch (e) {

@@ -1,7 +1,13 @@
 import { Resend } from "resend";
 import { formatCents } from "@/lib/money";
 
-type PaymentInfo = { cents: number; spotName: string };
+/** `records` is a list of lines (card) or one summary line (Venmo). */
+type PaymentInfo = { cents: number; spotName: string; records?: string[] };
+
+/** "Records:" followed by one indented line each, or nothing if there are none. */
+function recordLines(records?: string[]): string[] {
+  return records?.length ? ["Records:", ...records.map((r) => `  - ${r}`)] : [];
+}
 
 /**
  * Emails the owner. Never throws: a failed email must not stop a customer
@@ -38,6 +44,7 @@ export async function notifyCardPayment(
     [
       `Amount: ${formatCents(info.cents)}`,
       `Location: ${info.spotName}`,
+      ...recordLines(info.records),
       `Helcim transaction ID: ${info.transactionId}`,
     ],
   );
@@ -53,6 +60,7 @@ export async function notifyVenmoPaid(
     [
       `Amount: ${formatCents(info.cents)}`,
       `Location: ${info.spotName}`,
+      ...recordLines(info.records),
       `PayPal transaction ID: ${info.transactionId}`,
     ],
   );
@@ -68,6 +76,7 @@ export async function notifyVenmoStarted(info: PaymentInfo & { code: string }) {
       "",
       `Amount: ${formatCents(info.cents)}`,
       `Location: ${info.spotName}`,
+      ...recordLines(info.records),
       `Venmo code: ${info.code}`,
     ],
   );
