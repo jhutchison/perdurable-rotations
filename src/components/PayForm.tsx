@@ -41,11 +41,9 @@ type Props = {
   /** What the customer is buying, from step 1. Sent with every payment. */
   records: RecordEntry[];
   paypal: { clientId: string; sandbox: boolean } | null;
-  /** Temporary troubleshooting text. */
-  testNote: string;
 };
 
-export function PayForm({ slug, records, paypal, testNote }: Props) {
+export function PayForm({ slug, records, paypal }: Props) {
   const router = useRouter();
   const amountId = useId();
   const errorId = useId();

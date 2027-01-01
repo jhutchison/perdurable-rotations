@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PayForm } from "@/components/PayForm";
 import { getRecordCrateLocation } from "@/data/record-crate-location";
-import { paypalConfig, paypalTestNote } from "@/lib/paypal";
+import { paypalConfig } from "@/lib/paypal";
 import { recordsFromSearchParams, recordsToQuery } from "@/lib/records";
 
 // Read the PayPal settings on each visit, not only when the site is built.
@@ -71,7 +71,6 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
           slug={spot.slug}
           records={records}
           paypal={paypalConfig()}
-          testNote={paypalTestNote()}
         />
       </div>
       <p className="mt-8 text-sm text-[var(--color-foreground-muted)]">
