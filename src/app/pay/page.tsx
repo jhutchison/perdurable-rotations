@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PAY_SPOTS } from "@/data/pay-spots";
+import { PAY_SPOTS } from "@/data/record-crate-location";
 
 export const metadata: Metadata = {
   title: "Pay",

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PayForm } from "@/components/PayForm";
-import { PAY_SPOTS, getPaySpot } from "@/data/pay-spots";
+import { PAY_SPOTS, getPaySpot } from "@/data/record-crate-location";
 
 type Props = { params: Promise<{ location: string }> };
 

@@ -1,4 +1,4 @@
-import { getPaySpot } from "@/data/pay-spots";
+import { getPaySpot } from "@/data/record-crate-location";
 import { verifyHelcimHash } from "@/lib/helcim";
 import { notifyCardPayment } from "@/lib/notify";
 import { openPaySession } from "@/lib/pay-session";

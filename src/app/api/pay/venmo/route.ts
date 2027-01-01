@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { getPaySpot } from "@/data/pay-spots";
+import { getPaySpot } from "@/data/record-crate-location";
 import { checkAmountRange, parseAmountToCents } from "@/lib/money";
 import { notifyVenmoStarted } from "@/lib/notify";
 import { clientIp, isRateLimited } from "@/lib/rate-limit";

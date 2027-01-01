@@ -7,7 +7,7 @@ import spots from "./pay-spots.json";
  * (Event dates in record-locations.ts change; these do not.)
  * The same JSON file feeds scripts/generate-qr.mjs.
  */
-export type PaySpot = {
+export type RecordCrateLocation = {
   slug: string;
   name: string;
   /** Short label used in Venmo notes and emails. */
@@ -16,8 +16,8 @@ export type PaySpot = {
   staffed: boolean;
 };
 
-export const PAY_SPOTS: PaySpot[] = spots;
+export const PAY_SPOTS: RecordCrateLocation[] = spots;
 
-export function getPaySpot(slug: string): PaySpot | undefined {
+export function getPaySpot(slug: string): RecordCrateLocation | undefined {
   return PAY_SPOTS.find((s) => s.slug === slug);
 }

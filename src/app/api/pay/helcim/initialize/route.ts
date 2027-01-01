@@ -1,4 +1,4 @@
-import { getPaySpot } from "@/data/pay-spots";
+import { getPaySpot } from "@/data/record-crate-location";
 import { initializeHelcimCheckout } from "@/lib/helcim";
 import { checkAmountRange, parseAmountToCents } from "@/lib/money";
 import { sealPaySession } from "@/lib/pay-session";
