@@ -338,7 +338,7 @@ export const LOCATIONS: RecordLocation[] = [
     type: "crate",
     details: "Permanent rotating crate. Come check out all the cool things happening at Agricole these days.",
     jpeg: "/agricole_box.jpeg",
-  }
+  },
   {
     id: "outreach-box-6",
     name: "Vinyl Outreach Crate at Mothfire Brewing Company",
