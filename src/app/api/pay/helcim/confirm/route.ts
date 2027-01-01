@@ -1,4 +1,4 @@
-import { getPaySpot } from "@/data/record-crate-location";
+import { getRecordCrateLocation } from "@/data/record-crate-location";
 import { verifyHelcimHash } from "@/lib/helcim";
 import { notifyCardPayment } from "@/lib/notify";
 import { openPaySession } from "@/lib/pay-session";
@@ -92,7 +92,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const spot = getPaySpot(session.l);
+  const spot = getRecordCrateLocation(session.l);
   const transactionId = String(data.transactionId ?? "");
   if (!spot || !transactionId) {
     return Response.json({ error: "Invalid payment response." }, { status: 400 });

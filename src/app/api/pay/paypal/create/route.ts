@@ -1,4 +1,4 @@
-import { getPaySpot } from "@/data/record-crate-location";
+import { getRecordCrateLocation } from "@/data/record-crate-location";
 import { checkAmountRange, parseAmountToCents } from "@/lib/money";
 import { createOrder, paypalConfig } from "@/lib/paypal";
 import { clientIp, isRateLimited } from "@/lib/rate-limit";
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json().catch(() => null);
-  const spot = typeof body?.slug === "string" ? getPaySpot(body.slug) : undefined;
+  const spot = typeof body?.slug === "string" ? getRecordCrateLocation(body.slug) : undefined;
   if (!spot) return Response.json({ error: "Unknown location." }, { status: 400 });
 
   const cents = parseAmountToCents(body.amount);

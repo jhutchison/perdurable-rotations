@@ -1,4 +1,4 @@
-import { getPaySpot } from "@/data/record-crate-location";
+import { getRecordCrateLocation } from "@/data/record-crate-location";
 import { notifyVenmoPaid } from "@/lib/notify";
 import { captureOrder } from "@/lib/paypal";
 import { signReceipt } from "@/lib/receipt";
@@ -11,7 +11,7 @@ export async function completePayPalSale(orderId: string): Promise<string> {
   const { order, firstTime } = await captureOrder(orderId);
   const unit = order.purchase_units[0];
   const capture = unit?.payments?.captures?.[0];
-  const spot = getPaySpot(unit?.custom_id ?? capture?.custom_id ?? "");
+  const spot = getRecordCrateLocation(unit?.custom_id ?? capture?.custom_id ?? "");
   if (!capture || !spot || capture.amount.currency_code !== "USD") {
     throw new Error(`PayPal order ${orderId} is not one of ours or has no payment.`);
   }

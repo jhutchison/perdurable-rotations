@@ -1,4 +1,4 @@
-import { getPaySpot } from "@/data/record-crate-location";
+import { getRecordCrateLocation } from "@/data/record-crate-location";
 import { initializeHelcimCheckout } from "@/lib/helcim";
 import { checkAmountRange, parseAmountToCents } from "@/lib/money";
 import { sealPaySession } from "@/lib/pay-session";
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid request." }, { status: 400 });
   }
 
-  const spot = typeof body.slug === "string" ? getPaySpot(body.slug) : undefined;
+  const spot = typeof body.slug === "string" ? getRecordCrateLocation(body.slug) : undefined;
   if (!spot) return Response.json({ error: "Unknown location." }, { status: 400 });
 
   const cents = parseAmountToCents(body.amount);

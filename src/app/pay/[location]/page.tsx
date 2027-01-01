@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PayForm } from "@/components/PayForm";
-import { getPaySpot } from "@/data/record-crate-location";
+import { getRecordCrateLocation } from "@/data/record-crate-location";
 import { paypalConfig, paypalTestNote } from "@/lib/paypal";
 
 // Read the PayPal settings on each visit, not only when the site is built.
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default async function PayPage({ params }: Props) {
   const { location } = await params;
-  const spot = getPaySpot(location);
+  const spot = getRecordCrateLocation(location);
   if (!spot) redirect("/pay");
 
   return (

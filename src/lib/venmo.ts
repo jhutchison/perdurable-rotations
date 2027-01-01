@@ -1,9 +1,9 @@
-import { getPaySpot } from "@/data/record-crate-location";
+import { getRecordCrateLocation } from "@/data/record-crate-location";
 import type { ReceiptPayload } from "@/lib/receipt";
 
 /** The note the customer sends with their Venmo payment (shows in Venmo history). */
 export function venmoNote(p: ReceiptPayload): string {
-  const spot = getPaySpot(p.l);
+  const spot = getRecordCrateLocation(p.l);
   return `Perdurable Rotations - ${spot?.shortName ?? p.l} - ${p.r}`;
 }
 

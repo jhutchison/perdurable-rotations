@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LiveClock } from "@/components/LiveClock";
-import { getPaySpot } from "@/data/record-crate-location";
+import { getRecordCrateLocation } from "@/data/record-crate-location";
 import { formatCents } from "@/lib/money";
 import { verifyReceipt } from "@/lib/receipt";
 import { venmoLink, venmoNote } from "@/lib/venmo";
@@ -46,7 +46,7 @@ export default async function ReceiptPage({ params }: Props) {
     );
   }
 
-  const spot = getPaySpot(receipt.l);
+  const spot = getRecordCrateLocation(receipt.l);
   const isCard = receipt.m === "card";
   // "venmo" is the plain link, which the site cannot confirm.
   const isLink = receipt.m === "venmo";

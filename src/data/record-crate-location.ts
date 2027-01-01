@@ -18,6 +18,6 @@ export type RecordCrateLocation = {
 
 export const RECORD_CRATE_LOCATIONS: RecordCrateLocation[] = spots;
 
-export function getPaySpot(slug: string): RecordCrateLocation | undefined {
+export function getRecordCrateLocation(slug: string): RecordCrateLocation | undefined {
   return RECORD_CRATE_LOCATIONS.find((s) => s.slug === slug);
 }
