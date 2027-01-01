@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PayForm } from "@/components/PayForm";
-import { getRecordCrateLocation } from "@/data/record-crate-location";
+import {
+  getRecordCrateLocation,
+  slugFromParam,
+} from "@/data/record-crate-location";
 import { paypalConfig } from "@/lib/paypal";
 import { recordsFromSearchParams, recordsToQuery } from "@/lib/records";
 
@@ -22,7 +25,7 @@ export const metadata: Metadata = {
 /** Step 2 of checkout: the records are known, now take payment. */
 export default async function CheckoutPage({ params, searchParams }: Props) {
   const { location } = await params;
-  const spot = getRecordCrateLocation(location);
+  const spot = getRecordCrateLocation(slugFromParam(location));
   if (!spot) redirect("/pay");
 
   // No valid records in the address (for example a bookmarked link): start over.

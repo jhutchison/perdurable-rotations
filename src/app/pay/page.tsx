@@ -18,7 +18,7 @@ export default function PayIndexPage() {
         {RECORD_CRATE_LOCATIONS.map((spot) => (
           <li key={spot.slug}>
             <Link
-              href={`/pay/${spot.slug}`}
+              href={`/pay/${encodeURIComponent(spot.slug)}`}
               className="block rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 font-medium text-[var(--color-foreground)] hover:bg-[var(--color-surface-muted)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ring)]"
             >
               {spot.name}

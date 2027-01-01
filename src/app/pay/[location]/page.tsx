@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { RecordsForm } from "@/components/RecordsForm";
-import { getRecordCrateLocation } from "@/data/record-crate-location";
+import {
+  getRecordCrateLocation,
+  slugFromParam,
+} from "@/data/record-crate-location";
 import { recordsFromSearchParams } from "@/lib/records";
 
 type Props = {
@@ -17,7 +20,7 @@ export const metadata: Metadata = {
 /** Step 1 of checkout: which records are you buying? */
 export default async function RecordsPage({ params, searchParams }: Props) {
   const { location } = await params;
-  const spot = getRecordCrateLocation(location);
+  const spot = getRecordCrateLocation(slugFromParam(location));
   if (!spot) redirect("/pay");
 
   // Coming back from the payment step to fix a title keeps what was typed.
