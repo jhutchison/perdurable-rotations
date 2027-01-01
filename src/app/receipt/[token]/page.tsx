@@ -4,7 +4,7 @@ import { LiveClock } from "@/components/LiveClock";
 import { getPaySpot } from "@/data/pay-spots";
 import { formatCents } from "@/lib/money";
 import { verifyReceipt } from "@/lib/receipt";
-import { venmoLink, venmoNote } from "@/lib/venmo";
+import { venmoLink } from "@/lib/venmo";
 
 type Props = { params: Promise<{ token: string }> };
 
@@ -150,12 +150,6 @@ export default async function ReceiptPage({ params }: Props) {
               Open Venmo
             </a>
           ) : null}
-          <p className="mt-4 text-xs text-[var(--color-foreground-muted)]">
-            If the note isn&apos;t pre-filled, type it in:{" "}
-            <span className="font-mono text-[var(--color-foreground)]">
-              {venmoNote(receipt)}
-            </span>
-          </p>
         </section>
       )}
     </div>
