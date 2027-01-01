@@ -1,4 +1,4 @@
-import { getPaySpot } from "@/data/pay-spots";
+import { getPaySpot } from "@/data/record-crate-location";
 import { notifyVenmoPaid } from "@/lib/notify";
 import { captureOrder } from "@/lib/paypal";
 import { signReceipt } from "@/lib/receipt";

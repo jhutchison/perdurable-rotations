@@ -1,4 +1,4 @@
-import { getPaySpot } from "@/data/pay-spots";
+import { getPaySpot } from "@/data/record-crate-location";
 import type { ReceiptPayload } from "@/lib/receipt";
 
 /** The note the customer sends with their Venmo payment (shows in Venmo history). */

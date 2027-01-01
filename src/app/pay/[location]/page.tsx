@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PayForm } from "@/components/PayForm";
-import { getPaySpot } from "@/data/pay-spots";
+import { getPaySpot } from "@/data/record-crate-location";
 import { paypalConfig, paypalTestNote } from "@/lib/paypal";
 
 // Read the PayPal settings on each visit, not only when the site is built.
