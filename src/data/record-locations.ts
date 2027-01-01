@@ -339,5 +339,13 @@ export const LOCATIONS: RecordLocation[] = [
     details: "Permanent rotating crate. Come check out all the cool things happening at Agricole these days.",
     jpeg: "/agricole_box.jpeg",
   }
+  {
+    id: "outreach-box-6",
+    name: "Vinyl Outreach Crate at Mothfire Brewing Company",
+    address: "713 Elssworth Rd, Ann Arbor, 48108",
+    type: "crate",
+    details: "Drink, flip, drink, repeat...",
+    jpeg: "",
+  }
 
 ];
