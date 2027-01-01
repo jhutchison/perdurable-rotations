@@ -357,11 +357,6 @@ export function PayForm({ slug, paypal, testNote }: Props) {
           After paying in Venmo, come back to this page to get your receipt.
         </p>
       ) : null}
-
-      <p className="break-words text-xs text-[var(--color-foreground-muted)]">
-        Test note ({testNote}). Button: {venmo}
-        {venmoReason ? `, ${venmoReason}` : ""}
-      </p>
     </form>
   );
 }
