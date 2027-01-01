@@ -11,11 +11,9 @@ export default function PayIndexPage() {
   return (
     <div className="mx-auto max-w-lg px-4 py-12 sm:px-6">
       <h1 className="font-[family-name:var(--font-display)] text-3xl text-[var(--color-foreground)]">
-        Where are you paying?
+        Pick the self-pay location you are at:  
       </h1>
-      <p className="mt-3 text-[var(--color-foreground-muted)]">
-        Pick the spot you&apos;re at so we can match your payment to it.
-      </p>
+   
       <ul className="mt-8 grid gap-3">
         {RECORD_CRATE_LOCATIONS.map((spot) => (
           <li key={spot.slug}>
