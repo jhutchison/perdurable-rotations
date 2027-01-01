@@ -59,7 +59,7 @@ export function PayForm({ slug, paypal, testNote }: Props) {
 
   function validate(): boolean {
     if (!/^\$?\d{1,6}(\.\d{1,2})?$/.test(amount.trim())) {
-      setError("Enter an amount like 12 or 12.50.");
+      setError("Enter an amount to pay");
       return false;
     }
     const cents = Math.round(Number(amount.trim().replace("$", "")) * 100);

@@ -1,4 +1,4 @@
-import spots from "./pay-spots.json";
+import spots from "./box-locations.json";
 
 /**
  * A place where customers can scan a QR code to pay.
@@ -16,8 +16,8 @@ export type RecordCrateLocation = {
   staffed: boolean;
 };
 
-export const PAY_SPOTS: RecordCrateLocation[] = spots;
+export const RECORD_CRATE_LOCATIONS: RecordCrateLocation[] = spots;
 
 export function getPaySpot(slug: string): RecordCrateLocation | undefined {
-  return PAY_SPOTS.find((s) => s.slug === slug);
+  return RECORD_CRATE_LOCATIONS.find((s) => s.slug === slug);
 }

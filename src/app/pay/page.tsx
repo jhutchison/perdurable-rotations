@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PAY_SPOTS } from "@/data/record-crate-location";
+import { RECORD_CRATE_LOCATIONS } from "@/data/record-crate-location";
 
 export const metadata: Metadata = {
   title: "Pay",
@@ -17,7 +17,7 @@ export default function PayIndexPage() {
         Pick the spot you&apos;re at so we can match your payment to it.
       </p>
       <ul className="mt-8 grid gap-3">
-        {PAY_SPOTS.map((spot) => (
+        {RECORD_CRATE_LOCATIONS.map((spot) => (
           <li key={spot.slug}>
             <Link
               href={`/pay/${spot.slug}`}
